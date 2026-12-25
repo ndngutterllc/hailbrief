@@ -21,12 +21,10 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 
-from .reports import Report, county_key
+from .reports import US_STATES, Report, county_key
 
 GUMROAD_API = "https://api.gumroad.com/v2"
 AREA_FIELD_HINTS = ("count", "area", "state")  # matches e.g. "Your counties"
-US_STATES = set("""AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN
-MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR""".split())
 
 
 @dataclass

@@ -24,7 +24,10 @@ USER_AGENT = "HailBrief/0.1 (daily storm report digest)"
 
 # Thresholds for a report to count as "roof-relevant".
 HAIL_MIN_INCHES = 1.0      # quarter size; common threshold for shingle damage
-WIND_GUST_MIN_MPH = 58.0   # NWS severe wind threshold
+WIND_GUST_MIN_MPH = 58.0   # NWS severe thunderstorm wind threshold
+HIGH_WIND_MIN_MPH = 70.0   # non-thunderstorm gusts (winter wind events, mountain sensors)
+US_STATES = set("""AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN
+MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR""".split())
 
 
 @dataclass
@@ -94,9 +97,11 @@ def is_roof_relevant(r: Report, raw_text: str = "") -> bool:
     if r.kind == "hail":
         return (r.magnitude or 0) >= HAIL_MIN_INCHES
     if r.kind == "wind":
-        if "DMG" in raw_text.upper():
+        t = raw_text.upper()
+        if "DMG" in t:
             return True  # damage report, magnitude often blank
-        return (r.magnitude or 0) >= WIND_GUST_MIN_MPH
+        floor = WIND_GUST_MIN_MPH if t.startswith("TSTM") else HIGH_WIND_MIN_MPH
+        return (r.magnitude or 0) >= floor
     return False
 
 
@@ -131,8 +136,25 @@ def parse_geojson(doc: dict) -> list[Report]:
             source=str(p.get("source") or "").strip(),
             wfo=str(p.get("wfo") or "").strip(),
         )
+        if r.state not in US_STATES:  # marine zones (AN, LS, ...) and the like
+            continue
         if is_roof_relevant(r, str(p.get("typetext") or "")):
             out.append(r)
+    return dedupe(out)
+
+
+def dedupe(reports: list[Report]) -> list[Report]:
+    """Keep one measured gust per place (the strongest); keep every other report."""
+    best: dict[tuple, Report] = {}
+    rest: list[Report] = []
+    for r in reports:
+        if r.kind == "wind" and r.magnitude is not None:
+            k = (r.state, r.county, r.city)
+            if k not in best or (r.magnitude or 0) > (best[k].magnitude or 0):
+                best[k] = r
+        else:
+            rest.append(r)
+    out = rest + list(best.values())
     out.sort(key=lambda r: (r.state, r.county, r.valid_utc))
     return out
 

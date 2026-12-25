@@ -12,8 +12,10 @@ class T(unittest.TestCase):
         rs = parse_geojson(FIX)
         kinds = sorted((r.city, r.kind) for r in rs)
         # penny hail, 52 mph gust and heavy rain are dropped
+        # marine zone dropped; Wyoming gusts collapse to the strongest one (81 mph)
         self.assertEqual(kinds, [("2 SE Tulsa", "hail"), ("5 W Wichita", "tornado"),
-                                 ("Kellyville", "wind"), ("Okmulgee", "wind")])
+                                 ("Arlington", "wind"), ("Kellyville", "wind"), ("Okmulgee", "wind")])
+        self.assertEqual([r.magnitude for r in rs if r.city == "Arlington"], [81.0])
     def test_area(self):
         whole, c = parse_area("OK: Tulsa, Creek County; ks: all; garbage")
         self.assertEqual(whole, {"KS"})
