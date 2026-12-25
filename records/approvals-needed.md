@@ -24,5 +24,5 @@ After step 6, Claude runs a test pass that builds the emails without sending the
 
 ## Gumroad (Dec 25)
 - DONE by Claude (owner signed in himself): unpublished membership "HailBrief: daily hail and wind reports for your counties", $9 monthly, tier "HailBrief monthly", link hailbrief.gumroad.com/l/hailbrief (product id ngewdw), description, member note, required checkout field "Your counties (example: OK: Tulsa, Creek, Okmulgee; KS: all)" on all products.
-- Second unpublished draft exists (hailbrief.gumroad.com/l/pdlgke, "...for your county"), not made by Claude. Owner to say whether to delete it.
+- DONE Dec 25: second draft (l/pdlgke) deleted on the owner's yes; only the HailBrief membership (l/hailbrief) remains.
 - LEFT for owner: payout and tax details (Settings > Payments), then his yes to publish, then an API token (Settings > Advanced > Applications) as repo secret GUMROAD_TOKEN.
