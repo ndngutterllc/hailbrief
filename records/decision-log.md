@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, why, evidence, how we'd know it was wrong.
 
+## 2026-12-25 — Send email through Gmail itself, not Brevo
+- **Evidence:** Brevo verified hailbriefinfo@gmail.com but flags "Freemail domain is not recommended" for DMARC. Brevo's help page says it "replaces any free email address used for sending" with a brevosend.com address, and that sending from a free address "will cause your emails to be rejected or filtered to spam" (help.brevo.com article 14925263522578, read Dec 25, 2026).
+- **Decision:** send through smtp.gmail.com with an app password on the HailBrief Gmail account. Mail then comes from Gmail's own servers, so it passes Gmail's DMARC. Cost $0. Limit: 500 emails a day on a personal Gmail account (Nylas Gmail SMTP guide, read Dec 25, 2026).
+- **Revisit when:** daily sends near 400, or if the owner wants a custom domain (that costs money, so it needs his yes). Brevo stays as the fallback once a domain exists.
+
 ## 2026-12-25 — Tighter wind filter after the first live run
 - **Evidence:** the first live run (GitHub Actions, Dec 25) pulled 553 "roof-relevant" reports, all wind: 333 from Wyoming, mostly repeated mountain-sensor gusts, plus marine zones (state codes AN, LS).
 - **Decision:** drop anything outside the 50 states, DC and PR; non-thunderstorm gusts need 70 mph (thunderstorm gusts still 58); keep only the strongest measured gust per town per day; keep every damage report.

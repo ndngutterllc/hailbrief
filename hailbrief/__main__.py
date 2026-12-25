@@ -74,6 +74,20 @@ def cmd_daily(a) -> None:
         print(f"sent {send_all(msgs) if msgs else 0} of {len(subs)} subscribers")
 
 
+def cmd_test_send(a) -> None:
+    """Send one sample email (from the bundled test data) to the sender's own address."""
+    from .mailer import build, send_all
+    sender = os.environ["MAIL_FROM"]
+    to = sender.split("<")[-1].rstrip(">").strip()
+    reports = parse_geojson(json.loads((ROOT / "tests/fixtures/lsr_sample.geojson").read_text()))
+    label = "TEST " + datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    area = "OK: Tulsa, Creek, Okmulgee; KS: all (sample data)"
+    msg = build(to, render.email_subject(reports, label),
+                render.email_text(reports, area, label, MANAGE_URL),
+                render.email_html(reports, area, label, MANAGE_URL), sender)
+    print(f"test send: {send_all([msg])} message to the sender's own address")
+
+
 def cmd_site(a) -> None:
     out, static, data = Path(a.out), Path(a.static), Path(a.data)
     if out.exists():
@@ -165,10 +179,12 @@ def main() -> None:
     s.add_argument("--static", default=str(ROOT / "site"))
     s.add_argument("--out", default=str(ROOT / "_site"))
     s.add_argument("--keep-days", type=int, default=90)
+    sub.add_parser("test-send")
     w = sub.add_parser("weekly")
     w.add_argument("--sales-fixture"); w.add_argument("--subscribers-csv")
     a = p.parse_args()
-    {"daily": cmd_daily, "site": cmd_site, "weekly": cmd_weekly}[a.cmd](a)
+    {"daily": cmd_daily, "site": cmd_site, "weekly": cmd_weekly,
+     "test-send": cmd_test_send}[a.cmd](a)
 
 
 if __name__ == "__main__":
