@@ -20,3 +20,4 @@ After step 6, Claude runs a test pass that builds the emails without sending the
 - Owner turns on 2-Step Verification on hailbriefinfo@gmail.com, then creates an app password (Google Account > Security > App passwords).
 - GitHub secret: only `SMTP_PASS` = the app password. Host, port, user and sender are written into the workflows (not secret).
 - Then Claude runs the `test-send` workflow, which emails one sample to hailbriefinfo@gmail.com.
+- DONE Dec 25 23:23 UTC: SMTP_PASS added by owner; test-send workflow succeeded (Gmail accepted 1 message to hailbriefinfo@gmail.com). Inbox vs spam: owner to confirm.
