@@ -46,5 +46,15 @@ class T(unittest.TestCase):
             "--out", str(tmp/"site")], cwd=ROOT, check=True)
         self.assertTrue((tmp/"site/reports/OK/2026-04-14.html").exists())
 
+    def test_test_message_respects_area(self):
+        from hailbrief.__main__ import build_test_message
+        import email as em
+        m = build_test_message("t@example.com", "HailBrief <t@example.com>")
+        m = em.message_from_bytes(bytes(m), policy=em.policy.default)
+        body = m.get_body(("plain",)).get_content()
+        self.assertNotIn("Carbon County", body)
+        self.assertIn("Tulsa County", body)
+        self.assertIn("in 4 counties", m["Subject"])
+
 if __name__ == "__main__":
     unittest.main()

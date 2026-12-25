@@ -74,17 +74,26 @@ def cmd_daily(a) -> None:
         print(f"sent {send_all(msgs) if msgs else 0} of {len(subs)} subscribers")
 
 
+def build_test_message(to: str, sender: str):
+    """Sample email from bundled test data, filtered exactly like a member's email."""
+    from .mailer import build
+    from .subscribers import make_subscriber
+    reports = parse_geojson(json.loads((ROOT / "tests/fixtures/lsr_sample.geojson").read_text()))
+    sub = make_subscriber(to, "OK: Tulsa, Creek, Okmulgee; KS: all")
+    mine = [r for r in reports if sub.wants(r)]
+    label = "TEST " + datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    area = sub.raw_area + " (sample data)"
+    return build(to, render.email_subject(mine, label),
+                 render.email_text(mine, area, label, MANAGE_URL),
+                 render.email_html(mine, area, label, MANAGE_URL), sender)
+
+
 def cmd_test_send(a) -> None:
     """Send one sample email (from the bundled test data) to the sender's own address."""
     from .mailer import build, send_all
     sender = os.environ["MAIL_FROM"]
     to = sender.split("<")[-1].rstrip(">").strip()
-    reports = parse_geojson(json.loads((ROOT / "tests/fixtures/lsr_sample.geojson").read_text()))
-    label = "TEST " + datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    area = "OK: Tulsa, Creek, Okmulgee; KS: all (sample data)"
-    msg = build(to, render.email_subject(reports, label),
-                render.email_text(reports, area, label, MANAGE_URL),
-                render.email_html(reports, area, label, MANAGE_URL), sender)
+    msg = build_test_message(to, sender)
     print(f"test send: {send_all([msg])} message to the sender's own address")
 
 
