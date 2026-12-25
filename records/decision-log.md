@@ -1,0 +1,35 @@
+# HailBrief decision log
+
+Newest first. Each entry: date, decision, why, evidence, how we'd know it was wrong.
+
+## 2026-12-25 — Price at $9/month, one plan
+- **Why:** The closest paid tool found, Hail Drive, charges $29.99/month or $249.98/year (haildrive.com/pricing, read Dec 25, 2026). HailBrief does far less (email only, no map app), so it should sit well under that. $9 keeps it an easy yes for a one-truck crew.
+- **Wrong if:** fewer than 1 in 20 people who reach the checkout page buy, or several buyers say it's worth more. Revisit after the first 10 customers.
+
+## 2026-12-25 — Gumroad for payments, checkout and tax
+- **Why:** No monthly fee; 10% + $0.50 per direct sale; Gumroad acts as merchant of record and handles sales tax (gumroad.com/pricing and gumroad.com/taxes, read Dec 25, 2026). Supports memberships and checkout custom fields, so the customer types their counties at signup and nothing else is needed.
+- **Cost:** about $1.40 of each $9 charge.
+- **Wrong if:** Gumroad's API can't return the custom field per active member. Fallback: Stripe Payment Links plus a form.
+
+## 2026-12-25 — Data source: NWS Local Storm Reports via Iowa Environmental Mesonet
+- **Why:** NWS data is public domain. IEM's API page says its services may be used "for any lawful purpose". It covers hail, wind and tornado reports nationwide with lat/lon.
+- **Not used:** SPC's storm report CSV files. Their site's robots rules turned away an automated fetch, so we stay off them.
+- **Wrong if:** IEM is down often or asks us to stop. Fallback: the NWS API (api.weather.gov) LSR products.
+
+## 2026-12-25 — Chosen business: HailBrief, daily storm damage report email for exterior contractors
+- **Why this one:**
+  - Real demand: roofing and exterior contractors already pay for hail data (Hail Drive at $30/month; HailTrace, Interactive Hail Maps, HailWATCH and others sell to the same buyers).
+  - Runs itself: one scheduled job a day, no AI in the loop, no stock, no shipping, no labor.
+  - $0 to run: GitHub Actions and GitHub Pages (free), Gumroad (fees only on sales), free SMTP tier (Brevo free plan, 300 emails/day).
+  - Recurring revenue by design.
+  - The owner knows the buyer: he runs a seamless gutter business in Oklahoma, the center of US hail season.
+  - Timing: Oklahoma hail season starts in March, which gives the free public pages about 2 months to get indexed by search engines first.
+- **Risks:** Free sources exist (anyone can read NWS reports), so the value is convenience and filtering. Winter months are slow. First sales depend on getting in front of contractors without spam.
+- **Wrong if:** no paying customer by May 31, 2027 after the site and group posts are live. Then pivot or stop.
+
+## 2026-12-25 — Models considered and set aside
+- **Gutter pricing templates / digital kits (Gumroad):** a $5 seamless gutter pricing workbook already exists on Payhip with no visible sales or reviews, and big software companies (ServiceTitan, ArcSite, Projul) give estimate templates away free. Weak demand, low price ceiling.
+- **Freelance services (Fiverr/Upwork) run by AI:** needs continuous AI and owner attention, and selling AI output as personal work risks platform terms.
+- **Local lead-gen ("rank and rent") site:** needs a domain (costs money), months of SEO and sales calls to contractors.
+- **Downspout+ growth:** already exists as its own business and needs field labor; outside this experiment's "no owner operator" goal.
+- **Print-on-demand / Etsy:** Etsy charges listing fees ($0 capital rule) and crowded markets.

@@ -1,0 +1,159 @@
+"""HailBrief command line.
+
+  python -m hailbrief daily  [--fixture F] [--subscribers-csv F] [--dry-run DIR]
+  python -m hailbrief site   [--data data] [--static site] [--out _site]
+  python -m hailbrief weekly [--sales-fixture F] [--subscribers-csv F]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import shutil
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import render
+from .reports import Report, fetch_reports, parse_geojson
+from .subscribers import (Subscriber, from_csv, from_gumroad,
+                          gumroad_sales_between)
+
+ROOT = Path(__file__).resolve().parent.parent
+MANAGE_URL = os.environ.get("MANAGE_URL", "https://app.gumroad.com/library")
+
+
+def load_subscribers(csv_path: str | None) -> list[Subscriber]:
+    if csv_path:
+        return from_csv(csv_path)
+    token, product = os.environ.get("GUMROAD_TOKEN"), os.environ.get("GUMROAD_PRODUCT_ID")
+    if not (token and product):
+        raise SystemExit("No subscriber source: set GUMROAD_TOKEN and "
+                         "GUMROAD_PRODUCT_ID, or pass --subscribers-csv")
+    return from_gumroad(token, product)
+
+
+def cmd_daily(a) -> None:
+    end = datetime.fromisoformat(a.end) if a.end else datetime.now(timezone.utc)
+    if a.fixture:
+        reports = parse_geojson(json.loads(Path(a.fixture).read_text()))
+    else:
+        reports = fetch_reports(end=end)
+    date_label = end.astimezone(render.CENTRAL).strftime("%Y-%m-%d")
+    data_dir = Path(a.data)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / f"{date_label}.json").write_text(
+        json.dumps([r.to_dict() for r in reports], indent=1))
+    print(f"{len(reports)} roof-relevant reports saved for {date_label}")
+
+    subs = load_subscribers(a.subscribers_csv)
+    heartbeat = end.astimezone(render.CENTRAL).weekday() == 0  # Monday
+    sender = os.environ.get("MAIL_FROM", "HailBrief <reports@example.invalid>")
+    from .mailer import build, send_all
+    msgs = []
+    for s in subs:
+        mine = [r for r in reports if s.wants(r)]
+        if not mine and not heartbeat:
+            continue
+        msgs.append(build(
+            s.email, render.email_subject(mine, date_label),
+            render.email_text(mine, s.raw_area, date_label, MANAGE_URL),
+            render.email_html(mine, s.raw_area, date_label, MANAGE_URL), sender))
+    if a.dry_run:
+        out = Path(a.dry_run)
+        out.mkdir(parents=True, exist_ok=True)
+        for i, m in enumerate(msgs):
+            (out / f"{i:03d}-{m['To']}.eml").write_bytes(bytes(m))
+        print(f"dry run: {len(msgs)} of {len(subs)} subscribers would get email -> {out}")
+    else:
+        print(f"sent {send_all(msgs) if msgs else 0} of {len(subs)} subscribers")
+
+
+def cmd_site(a) -> None:
+    out, static, data = Path(a.out), Path(a.static), Path(a.data)
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(static, out)
+    by_state: dict[str, dict[str, list[Report]]] = defaultdict(dict)
+    days = sorted(p.stem for p in data.glob("*.json"))[-a.keep_days:]
+    states_seen: set[str] = set()
+    for day in days:
+        rows = [Report(**d) for d in json.loads((data / f"{day}.json").read_text())]
+        per: dict[str, list[Report]] = defaultdict(list)
+        for r in rows:
+            per[r.state].append(r)
+        states_seen |= set(per)
+        for st, rs in per.items():
+            by_state[st][day] = rs
+    for st in sorted(states_seen):
+        d = out / "reports" / st
+        d.mkdir(parents=True, exist_ok=True)
+        listing = []
+        for day in sorted(by_state[st], reverse=True):
+            rs = by_state[st][day]
+            (d / f"{day}.html").write_text(render.state_day_page(st, day, rs, "../../"))
+            listing.append((day, len(rs)))
+        (d / "index.html").write_text(render.state_index_page(st, listing, "../../"))
+    links = "".join(f"<a href='reports/{s}/index.html'>{s}</a> " for s in sorted(states_seen))
+    idx = out / "index.html"
+    idx.write_text(idx.read_text().replace("<!--STATE_LINKS-->", links or "Coming soon."))
+    print(f"site built: {len(states_seen)} states, {len(days)} days -> {out}")
+
+
+def cmd_weekly(a) -> None:
+    end = datetime.now(timezone.utc).date()
+    start = end - timedelta(days=7)
+    if a.sales_fixture:
+        sales = json.loads(Path(a.sales_fixture).read_text())
+    else:
+        sales = gumroad_sales_between(os.environ["GUMROAD_TOKEN"],
+                                      os.environ["GUMROAD_PRODUCT_ID"],
+                                      start.isoformat(), end.isoformat())
+    gross = sum(int(s.get("price", 0)) for s in sales) / 100
+    fees = sum(int(s.get("gumroad_fee", 0) or 0) for s in sales) / 100
+    customers = len(load_subscribers(a.subscribers_csv))
+
+    rec = ROOT / "records"
+    ledger = rec / "ledger.csv"
+    expenses = 0.0
+    with ledger.open(newline="") as fh:
+        for row in csv.DictReader(fh):
+            if row["type"] == "expense" and start.isoformat() <= row["date"] <= end.isoformat():
+                expenses += float(row["amount"])
+    owner_min = 0
+    with (rec / "owner-time.csv").open(newline="") as fh:
+        for row in csv.DictReader(fh):
+            if start.isoformat() <= row["date"] <= end.isoformat():
+                owner_min += int(row["minutes"])
+    tpl = (rec / "weekly-report-template.md").read_text()
+    body = tpl.format(
+        week_start=start, week_end=end, revenue=f"{gross:.2f}",
+        expenses=f"{expenses + fees:.2f}", fees=f"{fees:.2f}",
+        net=f"{gross - fees - expenses:.2f}", customers=customers,
+        owner_minutes=owner_min)
+    out = rec / "weekly" / f"{end.isoformat()}.md"
+    out.write_text(body)
+    print(f"weekly report -> {out}")
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="hailbrief")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    d = sub.add_parser("daily")
+    d.add_argument("--fixture"); d.add_argument("--subscribers-csv")
+    d.add_argument("--dry-run"); d.add_argument("--end")
+    d.add_argument("--data", default=str(ROOT / "data"))
+    s = sub.add_parser("site")
+    s.add_argument("--data", default=str(ROOT / "data"))
+    s.add_argument("--static", default=str(ROOT / "site"))
+    s.add_argument("--out", default=str(ROOT / "_site"))
+    s.add_argument("--keep-days", type=int, default=90)
+    w = sub.add_parser("weekly")
+    w.add_argument("--sales-fixture"); w.add_argument("--subscribers-csv")
+    a = p.parse_args()
+    {"daily": cmd_daily, "site": cmd_site, "weekly": cmd_weekly}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()

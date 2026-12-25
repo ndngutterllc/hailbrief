@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Arial,sans-serif;color:#1d2430;background:#f6f7f9;line-height:1.5}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#14213d}
+header a{color:#fff;text-decoration:none}
+.logo{font-weight:800;font-size:20px;letter-spacing:.5px}
+.cta{font-size:14px;border:1px solid #fca311;padding:6px 12px;border-radius:6px}
+main{max-width:760px;margin:0 auto;padding:20px}
+section{background:#fff;border-radius:10px;padding:22px;margin:18px 0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+h1{font-size:30px;line-height:1.2;margin:0 0 12px}
+h2{font-size:21px;margin:0 0 10px}
+.lead{font-size:18px}
+.button{display:inline-block;background:#fca311;color:#14213d;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none;margin:8px 0}
+.small{font-size:13px;color:#5b6472}
+.sample{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow-x:auto;font-size:13px;white-space:pre-wrap}
+.points li{margin:6px 0}
+.pricing{text-align:center}
+.price{font-size:44px;font-weight:800;margin:4px 0}
+.price span{font-size:18px;font-weight:400;color:#5b6472}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid #e5e7eb}
+.days li{margin:4px 0}
+.sum{font-weight:600}
+.pitch{background:#fff7e6;padding:12px;border-radius:8px}
+footer{text-align:center;font-size:12px;color:#5b6472;padding:20px}
