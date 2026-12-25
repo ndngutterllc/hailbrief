@@ -8,7 +8,7 @@ Nothing below has been done. Each step is either a yes from the owner or an acco
 | 2 | DONE Dec 25: Owner created the public repo (Pages on; site live at https://ndngutterllc.github.io/hailbrief/) `ndngutterllc/hailbrief`; Claude pushed the code | Owner + Claude | done |
 | 3 | DONE Dec 25 (hailbriefinfo@gmail.com, now on the site): Make a free email account for the business (for example a new Gmail). It is the support address, the Gumroad login and the sender address | Owner | 5 min |
 | 4 | Gumroad: sign up with that email, add payout and tax details, create the $9/month membership from `records/launch-kit.md`, then create an API access token (Settings > Advanced > Applications) | Owner | 15 min |
-| 5 | Brevo (free plan, 300 emails a day): sign up, verify the business email as a sender, create an SMTP key | Owner | 10 min |
+| 5 | PARTLY DONE Dec 25 (account + SMTP key 'hailbrief'; login cacf03001@smtp-brevo.com; sender verification pending): Brevo (free plan, 300 emails a day): sign up, verify the business email as a sender, create an SMTP key | Owner | 10 min |
 | 6 | In the GitHub repo, Settings > Secrets and variables > Actions, add: `GUMROAD_TOKEN`, `GUMROAD_PRODUCT_ID`, `SMTP_HOST` = smtp-relay.brevo.com, `SMTP_PORT` = 587, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` = HailBrief and the business email. Also add two repo variables (same page, Variables tab): `CHECKOUT_URL` = the Gumroad checkout link. Until `CHECKOUT_URL` is set the site says "Sign-ups open soon" instead of showing a Sign up button | Owner | 5 min |
 | 7 | After the site is live, one post in his own words in contractor groups he already belongs to (draft in the launch kit) | Owner posts, after his yes | 5 min |
 
