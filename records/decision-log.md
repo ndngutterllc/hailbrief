@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, why, evidence, how we'd know it was wrong.
 
+## 2026-12-25 — Tighter wind filter after the first live run
+- **Evidence:** the first live run (GitHub Actions, Dec 25) pulled 553 "roof-relevant" reports, all wind: 333 from Wyoming, mostly repeated mountain-sensor gusts, plus marine zones (state codes AN, LS).
+- **Decision:** drop anything outside the 50 states, DC and PR; non-thunderstorm gusts need 70 mph (thunderstorm gusts still 58); keep only the strongest measured gust per town per day; keep every damage report.
+- **Wrong if:** customers ask for the gusts we now leave out.
+
 ## 2026-12-25 — Price at $9/month, one plan
 - **Why:** The closest paid tool found, Hail Drive, charges $29.99/month or $249.98/year (haildrive.com/pricing, read Dec 25, 2026). HailBrief does far less (email only, no map app), so it should sit well under that. $9 keeps it an easy yes for a one-truck crew.
 - **Wrong if:** fewer than 1 in 20 people who reach the checkout page buy, or several buyers say it's worth more. Revisit after the first 10 customers.
