@@ -4,12 +4,12 @@ Nothing below has been done. Each step is either a yes from the owner or an acco
 
 | # | Step | Who | Time |
 |---|---|---|---|
-| 1 | Say yes to launching HailBrief as written: the name, $9/month, a public website and a public code repository | Owner (a yes in chat) | 1 min |
-| 2 | Ask Claude to create a public GitHub repo named `hailbrief` in his account. Claude then pushes the code and turns on the free website | Owner asks, Claude does it | 1 min |
+| 1 | DONE Dec 25: Say yes to launching HailBrief as written: the name, $9/month, a public website and a public code repository | Owner (a yes in chat) | 1 min |
+| 2 | DONE Dec 25: Owner created the public repo `ndngutterllc/hailbrief`; Claude pushed the code | Owner + Claude | done |
 | 3 | Make a free email account for the business (for example a new Gmail). It is the support address, the Gumroad login and the sender address | Owner | 5 min |
 | 4 | Gumroad: sign up with that email, add payout and tax details, create the $9/month membership from `records/launch-kit.md`, then create an API access token (Settings > Advanced > Applications) | Owner | 15 min |
 | 5 | Brevo (free plan, 300 emails a day): sign up, verify the business email as a sender, create an SMTP key | Owner | 10 min |
-| 6 | In the GitHub repo, Settings > Secrets and variables > Actions, add: `GUMROAD_TOKEN`, `GUMROAD_PRODUCT_ID`, `SMTP_HOST` = smtp-relay.brevo.com, `SMTP_PORT` = 587, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` = HailBrief and the business email. Then tell Claude the checkout link and the support email (neither is secret) | Owner | 5 min |
+| 6 | In the GitHub repo, Settings > Secrets and variables > Actions, add: `GUMROAD_TOKEN`, `GUMROAD_PRODUCT_ID`, `SMTP_HOST` = smtp-relay.brevo.com, `SMTP_PORT` = 587, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` = HailBrief and the business email. Also add two repo variables (same page, Variables tab): `CHECKOUT_URL` = the Gumroad checkout link and `CONTACT_EMAIL` = the support email. Until `CHECKOUT_URL` is set the site says "Sign-ups open soon" instead of showing a Sign up button | Owner | 5 min |
 | 7 | After the site is live, one post in his own words in contractor groups he already belongs to (draft in the launch kit) | Owner posts, after his yes | 5 min |
 
 Passwords, the API token and the SMTP key go only into Gumroad, Brevo and GitHub's secrets page, never into chat.

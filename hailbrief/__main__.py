@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import html
 import json
 import os
 import shutil
@@ -47,6 +48,9 @@ def cmd_daily(a) -> None:
         json.dumps([r.to_dict() for r in reports], indent=1))
     print(f"{len(reports)} roof-relevant reports saved for {date_label}")
 
+    if not a.subscribers_csv and not os.environ.get("GUMROAD_TOKEN"):
+        print("no subscriber source set yet (GUMROAD_TOKEN missing): skipping email")
+        return
     subs = load_subscribers(a.subscribers_csv)
     heartbeat = end.astimezone(render.CENTRAL).weekday() == 0  # Monday
     sender = os.environ.get("MAIL_FROM", "HailBrief <reports@example.invalid>")
@@ -97,7 +101,19 @@ def cmd_site(a) -> None:
         (d / "index.html").write_text(render.state_index_page(st, listing, "../../"))
     links = "".join(f"<a href='reports/{s}/index.html'>{s}</a> " for s in sorted(states_seen))
     idx = out / "index.html"
-    idx.write_text(idx.read_text().replace("<!--STATE_LINKS-->", links or "Coming soon."))
+    page = idx.read_text().replace("<!--STATE_LINKS-->", links or "Coming soon.")
+    checkout = os.environ.get("CHECKOUT_URL", "").strip()
+    if checkout.startswith("https://"):
+        page = page.replace("CHECKOUT_LINK", html.escape(checkout, quote=True))
+    else:  # no checkout yet: no dead Sign up button
+        page = page.replace('<a class="button" href="CHECKOUT_LINK">Sign up</a>',
+                            '<p><b>Sign-ups open soon.</b></p>')
+        page = page.replace('<a class="button" href="#pricing">Start for $9 a month</a>',
+                            '<a class="button" href="#pricing">See pricing</a>')
+    contact = os.environ.get("CONTACT_EMAIL", "").strip()
+    page = page.replace("<p>Questions: CONTACT_EMAIL</p>",
+                        f"<p>Questions: {html.escape(contact)}</p>" if contact else "")
+    idx.write_text(page)
     print(f"site built: {len(states_seen)} states, {len(days)} days -> {out}")
 
 

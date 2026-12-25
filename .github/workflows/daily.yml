@@ -44,6 +44,9 @@ jobs:
           git diff --cached --quiet || git commit -m "data: $(date -u +%F)"
           git push
       - name: Build site
+        env:
+          CHECKOUT_URL: ${{ vars.CHECKOUT_URL }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
         run: python -m hailbrief site
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
