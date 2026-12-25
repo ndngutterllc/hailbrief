@@ -97,8 +97,18 @@ def _area_from_custom_fields(cf) -> str:
     return ""
 
 
+def resolve_product_id(token: str, key: str) -> str:
+    """Accept a Gumroad product id, permalink or custom permalink; return the API id."""
+    for p in _get("/products", {"access_token": token}).get("products", []):
+        names = {p.get("id"), p.get("permalink"), p.get("custom_permalink")}
+        if key in names or str(p.get("short_url", "")).rstrip("/").endswith("/" + key):
+            return p["id"]
+    raise SystemExit(f"Gumroad product '{key}' not found for this token")
+
+
 def from_gumroad(token: str, product_id: str) -> list[Subscriber]:
     """Active members, joined to the area they typed at checkout."""
+    product_id = resolve_product_id(token, product_id)
     subs = _get(f"/products/{product_id}/subscribers", {"access_token": token})
     active = {s["id"]: s.get("user_email", "") for s in subs.get("subscribers", [])
               if s.get("status") == "alive"}
@@ -121,6 +131,7 @@ def from_gumroad(token: str, product_id: str) -> list[Subscriber]:
 
 def gumroad_sales_between(token: str, product_id: str, after: str, before: str) -> list[dict]:
     """Sales (including recurring charges) in a date range, YYYY-MM-DD."""
+    product_id = resolve_product_id(token, product_id)
     out: list[dict] = []
     params = {"access_token": token, "product_id": product_id,
               "after": after, "before": before}
