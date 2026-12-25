@@ -18,5 +18,5 @@ After step 6, Claude runs a test pass that builds the emails without sending the
 
 ## Update Dec 25: email sending switched to Gmail
 - Owner turns on 2-Step Verification on hailbriefinfo@gmail.com, then creates an app password (Google Account > Security > App passwords).
-- GitHub secrets: `SMTP_HOST` = smtp.gmail.com, `SMTP_PORT` = 587, `SMTP_USER` = hailbriefinfo@gmail.com, `SMTP_PASS` = the app password, `MAIL_FROM` = HailBrief <hailbriefinfo@gmail.com>.
+- GitHub secret: only `SMTP_PASS` = the app password. Host, port, user and sender are written into the workflows (not secret).
 - Then Claude runs the `test-send` workflow, which emails one sample to hailbriefinfo@gmail.com.

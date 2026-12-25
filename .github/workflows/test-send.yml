@@ -9,9 +9,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - env:
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_HOST: smtp.gmail.com
+          SMTP_PORT: "587"
+          SMTP_USER: hailbriefinfo@gmail.com
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
-          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MAIL_FROM: "HailBrief <hailbriefinfo@gmail.com>"
         run: python -m hailbrief test-send
