@@ -110,7 +110,7 @@ def cmd_site(a) -> None:
                             '<p><b>Sign-ups open soon.</b></p>')
         page = page.replace('<a class="button" href="#pricing">Start for $9 a month</a>',
                             '<a class="button" href="#pricing">See pricing</a>')
-    contact = os.environ.get("CONTACT_EMAIL", "").strip()
+    contact = (os.environ.get("CONTACT_EMAIL") or "hailbriefinfo@gmail.com").strip()
     page = page.replace("<p>Questions: CONTACT_EMAIL</p>",
                         f"<p>Questions: {html.escape(contact)}</p>" if contact else "")
     idx.write_text(page)
