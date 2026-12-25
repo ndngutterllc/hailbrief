@@ -5,7 +5,7 @@ Nothing below has been done. Each step is either a yes from the owner or an acco
 | # | Step | Who | Time |
 |---|---|---|---|
 | 1 | DONE Dec 25: Say yes to launching HailBrief as written: the name, $9/month, a public website and a public code repository | Owner (a yes in chat) | 1 min |
-| 2 | DONE Dec 25: Owner created the public repo `ndngutterllc/hailbrief`; Claude pushed the code | Owner + Claude | done |
+| 2 | DONE Dec 25: Owner created the public repo (Pages on; site live at https://ndngutterllc.github.io/hailbrief/) `ndngutterllc/hailbrief`; Claude pushed the code | Owner + Claude | done |
 | 3 | Make a free email account for the business (for example a new Gmail). It is the support address, the Gumroad login and the sender address | Owner | 5 min |
 | 4 | Gumroad: sign up with that email, add payout and tax details, create the $9/month membership from `records/launch-kit.md`, then create an API access token (Settings > Advanced > Applications) | Owner | 15 min |
 | 5 | Brevo (free plan, 300 emails a day): sign up, verify the business email as a sender, create an SMTP key | Owner | 10 min |
