@@ -12,7 +12,7 @@ import html
 import json
 import os
 import shutil
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -172,10 +172,23 @@ def build_county_pages(out: Path, hdir: Path, base: str, checkout: str,
     today = datetime.now(timezone.utc).date()
     since = today.replace(year=today.year - a.history_years)
     rows = history.load_window(hdir, since) if hdir.exists() else []
+    # Same county can arrive as "Tulsa", "TULSA" or "Tulsa County": one page each.
     groups: dict[tuple[str, str], list[Report]] = defaultdict(list)
+    names: dict[tuple[str, str], Counter] = defaultdict(Counter)
     for r in rows:
-        if r.county:
-            groups[(r.state, r.county.strip())].append(r)
+        name = r.county.strip()
+        for suffix in (" County", " COUNTY", " county", " Parish", " PARISH"):
+            if name.endswith(suffix):
+                name = name[: -len(suffix)]
+        if not name:
+            continue
+        k = (r.state, render.county_slug(name))
+        groups[k].append(r)
+        names[k][name] += 1
+    def display(k):
+        mixed = [n for n, _ in names[k].most_common() if not n.isupper()]
+        return mixed[0] if mixed else names[k].most_common(1)[0][0].title()
+    groups = {(st, display((st, slug))): rs for (st, slug), rs in groups.items()}
     hubs: dict[str, list] = defaultdict(list)
     urls: list[tuple[str, str]] = []
     for (st, county), rs in sorted(groups.items()):
