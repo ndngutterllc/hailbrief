@@ -50,7 +50,7 @@ jobs:
         env:
           CHECKOUT_URL: ${{ vars.CHECKOUT_URL }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
-          GOOGLE_SITE_VERIFICATION: ""   # paste Search Console's HTML-tag code here
+          GOOGLE_SITE_VERIFICATION: "wL9w5M8XMOlb270V_VgjeFDKgFH_JBwVkJHE7R6ghvk"
         run: python -m hailbrief site
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
