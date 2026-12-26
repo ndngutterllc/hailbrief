@@ -293,8 +293,12 @@ def cmd_indexnow(a) -> None:
                        "urlList": urls[:10000]}).encode()
     req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
                                  headers={"Content-Type": "application/json; charset=utf-8"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        print(f"indexnow: sent {len(urls[:10000])} urls, HTTP {resp.status}")
+    import urllib.error
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            print(f"indexnow: sent {len(urls[:10000])} urls, HTTP {resp.status}")
+    except urllib.error.HTTPError as err:
+        raise SystemExit(f"indexnow: HTTP {err.code} {err.read()[:300]!r}")
     if not marker.exists():
         marker.write_text(datetime.now(timezone.utc).isoformat() + "\n")
 
