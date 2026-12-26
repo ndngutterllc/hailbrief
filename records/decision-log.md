@@ -95,3 +95,6 @@ Newest first. Each entry: date, decision, why, evidence, how we'd know it was wr
 ## 2026-12-26: Address lookup and Bing/DuckDuckGo via IndexNow (owner: "yes to all of it just do it for me")
 - Free "hail history by address" lookup at /lookup/: geocodes with OpenStreetMap Nominatim in the visitor's browser and reads pre-built 1-degree tiles of reports older than 7 days. Addresses are not stored.
 - Bing and DuckDuckGo: used IndexNow instead of a Bing Webmaster Tools account. A public key file on the site proves ownership, and the daily job tells IndexNow (Bing, Yandex, Seznam, Naver; DuckDuckGo uses Bing's index) about the whole sitemap once and then only about pages with new reports. No account or sign-in for the owner.
+
+## 2026-12-26: Facebook page renamed by the owner
+- Owner renamed the Facebook page to Hail Tally at facebook.com/HailTally. Linked from the site footer on every page and added to the listing kit.

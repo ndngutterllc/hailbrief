@@ -16,6 +16,9 @@ Hail Tally
 ## Website
 https://ndngutterllc.github.io/hailbrief/
 
+## Facebook
+https://www.facebook.com/HailTally
+
 ## One line (under 60 characters)
 Morning hail and wind reports for the counties you work
 

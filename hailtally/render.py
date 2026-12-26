@@ -105,7 +105,7 @@ PAGE_HEAD = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <link rel="stylesheet" href="{root}style.css"></head><body>
 <header><a class="logo" href="{root}index.html">Hail Tally</a>
 <a class="cta" href="{root}index.html#pricing">Get your counties by email</a></header><main>"""
-PAGE_FOOT = """</main><footer><p>{attr}</p></footer></body></html>"""
+PAGE_FOOT = """</main><footer><p>{attr}</p><p><a href="https://www.facebook.com/HailTally" rel="me">Hail Tally on Facebook</a></p></footer></body></html>"""
 
 
 def state_day_page(state: str, date_label: str, reports: list[Report], root: str) -> str:
