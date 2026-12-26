@@ -29,7 +29,7 @@ def load_subscribers(csv_path: str | None) -> list[Subscriber]:
     if csv_path:
         return from_csv(csv_path)
     token = os.environ.get("GUMROAD_TOKEN")
-    product = os.environ.get("GUMROAD_PRODUCT_ID") or "ngewdw"
+    product = os.environ.get("GUMROAD_PRODUCT_ID") or "hailtally"
     if not token:
         raise SystemExit("No subscriber source: set GUMROAD_TOKEN, or pass --subscribers-csv")
     return from_gumroad(token, product)
@@ -166,7 +166,7 @@ def cmd_weekly(a) -> None:
         sales = json.loads(Path(a.sales_fixture).read_text())
     else:
         sales = gumroad_sales_between(os.environ["GUMROAD_TOKEN"],
-                                      os.environ.get("GUMROAD_PRODUCT_ID") or "ngewdw",
+                                      os.environ.get("GUMROAD_PRODUCT_ID") or "hailtally",
                                       start.isoformat(), end.isoformat())
     gross = sum(int(s.get("price", 0)) for s in sales) / 100
     fees = sum(int(s.get("gumroad_fee", 0) or 0) for s in sales) / 100

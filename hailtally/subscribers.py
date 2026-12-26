@@ -102,10 +102,13 @@ def _area_from_custom_fields(cf) -> str:
 
 def resolve_product_id(token: str, key: str) -> str:
     """Accept a Gumroad product id, permalink or custom permalink; return the API id."""
-    for p in _get("/products", {"access_token": token}).get("products", []):
+    products = _get("/products", {"access_token": token}).get("products", [])
+    for p in products:
         names = {p.get("id"), p.get("permalink"), p.get("custom_permalink")}
         if key in names or str(p.get("short_url", "")).rstrip("/").endswith("/" + key):
             return p["id"]
+    if len(products) == 1:  # the account sells one product: use it, whatever its link is now
+        return products[0]["id"]
     raise SystemExit(f"Gumroad product '{key}' not found for this token")
 
 
