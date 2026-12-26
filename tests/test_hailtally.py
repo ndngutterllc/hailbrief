@@ -103,5 +103,26 @@ class T(unittest.TestCase):
         self.assertIn("reports/OK/okmulgee.html", sm)
         import shutil; shutil.rmtree(tmp)
 
+    def test_free_pages_hold_back_7_days(self):
+        from datetime import datetime, timedelta, timezone
+        from hailtally import history
+        tmp = ROOT / "tests/_tmp5"
+        def row(days_ago, city):
+            t = (datetime.now(timezone.utc) - timedelta(days=days_ago)).strftime("%Y-%m-%dT%H:%M:00Z")
+            return dict(kind="hail", valid_utc=t, magnitude=1.5, city=city, county="Creek", state="OK",
+                        lat=35.9, lon=-96.4, remark="", source="Public")
+        history.merge(tmp/"data"/"history", [row(2, "FRESHTOWN"), row(10, "Sapulpa"), row(20, "Bristow")])
+        subprocess.run([sys.executable, "-m", "hailtally", "site", "--data", str(tmp/"data"),
+            "--out", str(tmp/"site")], cwd=ROOT, check=True, capture_output=True)
+        page = (tmp/"site"/"reports"/"OK"/"creek.html").read_text()
+        self.assertIn("Sapulpa", page)
+        self.assertNotIn("FRESHTOWN", page)
+        self.assertIn("older than 7 days", page)
+        scan = json.loads((tmp/"site"/"app"/"reports.json").read_text())
+        cities = {f["properties"]["city"] for f in scan["features"]}
+        self.assertEqual(cities, {"Sapulpa", "Bristow"})
+        self.assertNotIn("mesonet", (tmp/"site"/"app"/"index.html").read_text())
+        import shutil; shutil.rmtree(tmp)
+
 if __name__ == "__main__":
     unittest.main()

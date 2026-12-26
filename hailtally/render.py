@@ -230,6 +230,10 @@ def hail_name_safe(x: float) -> str:
     return hail_name(x)
 
 
+DELAY_NOTE = ("<p class='delay'>Free pages show reports older than 7 days. Members get the newest "
+              "reports for their counties by email each morning, the day after the storm, "
+              "for $9 a month.</p>")
+
 COUNTY_HEAD = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
@@ -257,7 +261,7 @@ def county_page(state: str, county: str, reports: list[Report], since: str,
     else:
         desc = (f"{label}, {state}: damaging wind and tornado reports since {nice_date(since)}, "
                 "with dates, towns and map.")
-    b = [f"<h1>Did it hail in {e(label)}, {e(st_name)}?</h1>"]
+    b = [f"<h1>Did it hail in {e(label)}, {e(st_name)}?</h1>", DELAY_NOTE]
     if hd:
         big = s["biggest"]
         b.append(
@@ -342,6 +346,7 @@ def state_hub_page(state: str, counties: list[tuple[str, str, int, str]],
     desc = (f"Hail 1 inch and larger, damaging wind and tornado reports for {st_name} "
             f"counties since {nice_date(since)}, from National Weather Service storm reports.")
     b = [f"<h1>{e(st_name)} hail history by county</h1>",
+         DELAY_NOTE,
          f"<p>Counties with storm reports since {e(nice_date(since))}. "
          "Pick one to see the dates, hail sizes, towns and a map.</p><ul class='counties'>"]
     for label, slug, hd, last in sorted(counties):

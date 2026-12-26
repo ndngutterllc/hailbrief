@@ -23,6 +23,7 @@ from .subscribers import (Subscriber, from_csv, from_gumroad,
 
 ROOT = Path(__file__).resolve().parent.parent
 MANAGE_URL = os.environ.get("MANAGE_URL", "https://app.gumroad.com/library")
+FREE_DELAY_DAYS = 7  # free pages and the scanner show nothing newer; members get it by email
 
 
 def load_subscribers(csv_path: str | None) -> list[Subscriber]:
@@ -111,7 +112,10 @@ def cmd_site(a) -> None:
         shutil.rmtree(out)
     shutil.copytree(static, out)
     by_state: dict[str, dict[str, list[Report]]] = defaultdict(dict)
-    days = sorted(p.stem for p in data.glob("*.json"))[-a.keep_days:]
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=FREE_DELAY_DAYS)
+    free_before = cutoff.astimezone(render.CENTRAL).strftime("%Y-%m-%d")
+    days = [d for d in sorted(p.stem for p in data.glob("*.json")) if d < free_before][-a.keep_days:]
     states_seen: set[str] = set()
     for day in days:
         rows = [Report(**d) for d in json.loads((data / f"{day}.json").read_text())]
@@ -123,7 +127,9 @@ def cmd_site(a) -> None:
             by_state[st][day] = rs
     base = os.environ.get("SITE_URL", "https://ndngutterllc.github.io/hailtally/")
     checkout = (os.environ.get("CHECKOUT_URL") or "https://hailtally.gumroad.com/l/hailtally").strip()
-    county_urls = build_county_pages(out, data / "history", base, checkout, states_seen, by_state, a)
+    county_urls = build_county_pages(out, data / "history", base, checkout, states_seen, by_state, a,
+                                     cutoff)
+    write_scanner_data(out, data / "history", cutoff)
     states_seen |= {st for st, _ in county_urls}
     for st in sorted(states_seen):
         d = out / "reports" / st
@@ -168,10 +174,12 @@ def county_qualifies(stats: dict) -> bool:
 
 
 def build_county_pages(out: Path, hdir: Path, base: str, checkout: str,
-                       states_seen: set, by_state: dict, a) -> list[tuple[str, str]]:
+                       states_seen: set, by_state: dict, a, cutoff: datetime) -> list[tuple[str, str]]:
     today = datetime.now(timezone.utc).date()
     since = today.replace(year=today.year - a.history_years)
-    rows = history.load_window(hdir, since) if hdir.exists() else []
+    cut = cutoff.strftime("%Y-%m-%dT%H:%M")
+    rows = [r for r in (history.load_window(hdir, since) if hdir.exists() else [])
+            if r.valid_utc[:16] < cut]
     # Same county can arrive as "Tulsa", "TULSA" or "Tulsa County": one page each.
     groups: dict[tuple[str, str], list[Report]] = defaultdict(list)
     names: dict[tuple[str, str], Counter] = defaultdict(Counter)
@@ -211,6 +219,23 @@ def build_county_pages(out: Path, hdir: Path, base: str, checkout: str,
         (d / "index.html").write_text(render.state_hub_page(st, hubs.get(st, []), days,
                                                             "../../", since.isoformat()))
     return urls
+
+
+def write_scanner_data(out: Path, hdir: Path, cutoff: datetime, window_days: int = 30) -> None:
+    """The free scanner reads this delayed file, never the live feed."""
+    start = cutoff - timedelta(days=window_days - FREE_DELAY_DAYS)
+    lo, hi = start.strftime("%Y-%m-%dT%H:%M"), cutoff.strftime("%Y-%m-%dT%H:%M")
+    rows = history.load_window(hdir, start.date()) if hdir.exists() else []
+    label = {"hail": "HAIL", "wind": "TSTM WND", "tornado": "TORNADO"}
+    feats = [{"type": "Feature",
+              "geometry": {"type": "Point", "coordinates": [round(r.lon, 4), round(r.lat, 4)]},
+              "properties": {"typetext": label[r.kind], "magnitude": r.magnitude or "",
+                             "valid": r.valid_utc, "city": r.city, "county": r.county,
+                             "state": r.state, "source": r.source, "remark": r.remark[:160]}}
+             for r in rows if lo <= r.valid_utc[:16] < hi]
+    (out / "app" / "reports.json").write_text(json.dumps(
+        {"cutoff": cutoff.strftime("%Y-%m-%dT%H:%MZ"), "features": feats}, separators=(",", ":")))
+    print(f"scanner data: {len(feats)} reports, {start:%b %d} to {cutoff:%b %d}")
 
 
 def cmd_history(a) -> None:

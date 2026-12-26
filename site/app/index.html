@@ -118,7 +118,7 @@
 <body>
 <div class="wrap">
   <h1 class="app-title">Hail Tally — Storm Scanner</h1>
-  <div class="app-sub">NWS hail &amp; wind reports near <b id="homeName">you</b> · free public feed · <a href="../index.html">Get your counties by email</a></div>
+  <div class="app-sub">NWS hail &amp; wind reports near <b id="homeName">you</b> · free, reports older than 7 days · <a href="../index.html#pricing">Get the newest by email, $9/mo</a></div>
 
   <div class="controls" id="homeBox">
     <div class="ctrl" style="flex:1;min-width:200px">
@@ -143,9 +143,8 @@
     <div class="ctrl">
       <label>Look back</label>
       <select id="hours">
-        <option value="24">Last 24 hours</option>
-        <option value="72" selected>Last 3 days</option>
-        <option value="168">Last 7 days</option>
+        <option value="336">8 to 14 days ago</option>
+        <option value="720" selected>8 to 30 days ago</option>
       </select>
     </div>
     <div class="ctrl">
@@ -171,7 +170,7 @@
 
   <div class="section-head" id="listHead">Storm Hits — worst &amp; freshest first</div>
   <div class="cards" id="cards">
-    <div class="spin">Press <b>Scan</b> to pull the latest storm reports.</div>
+    <div class="spin">Press <b>Scan</b> to load storm reports.</div>
   </div>
 
 </div>
@@ -399,12 +398,14 @@ async function scan(){
   btn.disabled=true; btn.textContent="Scanning…";
   cards.innerHTML='<div class="spin">Pulling NWS storm reports…</div>';
 
-  const url="https://mesonet.agron.iastate.edu/geojson/lsr.geojson?hours="+hours; // all states; radius filter below
+  // Free tier: a delayed file built by the daily job. The newest 7 days go to members by email.
   try{
-    const res=await fetch(url);
+    const res=await fetch("reports.json",{cache:"no-cache"});
     if(!res.ok) throw new Error("HTTP "+res.status);
     const data=await res.json();
+    window._cutoff=data.cutoff;
     let hits=(data.features||[]).map(toStormLead).filter(Boolean)
+      .filter(h=>h.hrsAgo<=hours)
       .filter(h=>h.distance<=radius)
       .filter(h=>{
         if(h.kind==="tornado") return true;
@@ -418,7 +419,9 @@ async function scan(){
     hits.forEach(h=>h._score=score(h,hours));
     hits.sort((a,b)=>b._score-a._score);
     window._lastHits=hits;
-    document.getElementById('updated').textContent="Updated "+new Date().toLocaleString()+" · "+hits.length+" hit(s) within "+radius+" mi";
+    const cut=window._cutoff?new Date(window._cutoff).toLocaleDateString():"";
+    document.getElementById('updated').textContent=hits.length+" hit(s) within "+radius+" mi · reports through "+cut+
+      " · the newest 7 days go to members by email";
     drawMap(hits,radius);
     render(hits);
   }catch(err){

@@ -86,3 +86,8 @@ Newest first. Each entry: date, decision, why, evidence, how we'd know it was wr
 - Built from 3 years of NWS Local Storm Reports (79,505 hail 1"+, damaging wind and tornado reports, Dec 2023 to now), stored in data/history/ and refreshed by the daily job.
 - 2,916 county pages plus 52 state pages, all in the sitemap. A county gets a page only with 2+ hail days or 3+ storm days, so no one-line thin pages. Each page states that reports are preliminary and not a damage determination.
 - Expect Google to take weeks to months to send visitors.
+
+## 2026-12-26: Free tier holds back the newest 7 days (owner: "Gate it and leave it")
+- The free pages and scanner were showing the same fresh reports as the $9 email, so the email had little reason to exist. Now county pages, state pages and daily pages show only reports older than 7 days, and the scanner reads a delayed file (8 to 30 days ago) built by the daily job instead of the live NWS feed.
+- Members still get each morning's reports for their counties by email.
+- Plan from here: leave it alone in watch mode. If there is no sale by Jan 9, 2027, shut it down on the owner's word.
