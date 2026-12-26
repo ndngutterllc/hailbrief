@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, why, evidence, how we'd know it was wrong.
 
+## 2026-12-26 — Target buyer is roofers, not gutter crews
+- **Evidence:** the owner, who runs a gutter business and is in many gutter groups, says gutter crews don't storm chase; roofers do.
+- **Decision:** lead the site and outreach with roofing contractors. Gutter groups are not the first channel. The owner made a HailBrief Facebook business page (he owns it). First outreach: roofers he already works with.
+- **Wrong if:** roofers he knows say they already get this free or don't want it. Then revisit the business choice.
+
 ## 2026-12-26 — Two daily runs, off the top of the hour
 - **Evidence:** the 12:00 UTC scheduled run on Dec 26 never started (Actions history shows no scheduled run). GitHub can delay or drop scheduled runs, most often at the top of the hour.
 - **Decision:** run at 11:23 UTC with a backup at 12:53 UTC. The backup skips sending when data/sent/<date> shows the first run already sent.

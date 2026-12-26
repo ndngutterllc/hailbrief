@@ -11,7 +11,7 @@
 
 ## First-customer plan (proposed, needs the owner's yes before anything is posted)
 1. Free public state pages go live and update daily (search traffic builds over Jan–Feb before hail season).
-2. The owner posts once, in his own words, in contractor groups he already belongs to, where the group rules allow it. Draft:
+2. (Updated Dec 26: buyer is roofers; gutter groups are not the channel.) The owner tells roofers he already works with, and can share from the HailBrief Facebook page he owns. Original idea: post once in contractor groups he already belongs to, where the group rules allow it. Draft:
    > I built a little tool for us. Every morning it emails you any hail 1 inch or bigger, damaging wind or tornado reports from the last day, just for the counties you work. It pulls straight from the National Weather Service reports. $9 a month, cancel any time. Free daily state pages are at (site link) if you want to see what it looks like first.
 3. After a real storm day, the owner can share that day's free state page in the same groups (useful on its own, links to signup).
 4. No cold email, no DMs to strangers, no fake reviews.
