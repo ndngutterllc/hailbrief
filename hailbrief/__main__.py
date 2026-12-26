@@ -144,7 +144,7 @@ def cmd_site(a) -> None:
                         f"<p>Questions: {html.escape(contact)}</p>" if contact else "")
     idx.write_text(page)
     base = os.environ.get("SITE_URL", "https://ndngutterllc.github.io/hailbrief/")
-    urls = [base] + [f"{base}reports/{st}/index.html" for st in sorted(states_seen)]
+    urls = [base, f"{base}app/"] + [f"{base}reports/{st}/index.html" for st in sorted(states_seen)]
     urls += [f"{base}reports/{st}/{day}.html" for st in sorted(states_seen) for day in sorted(by_state[st])]
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
