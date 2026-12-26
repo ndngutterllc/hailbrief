@@ -1,9 +1,9 @@
 import email.policy, json, pathlib, subprocess, sys, unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from hailbrief.reports import parse_geojson, hail_name
-from hailbrief.subscribers import parse_area, make_subscriber
-from hailbrief import render
+from hailtally.reports import parse_geojson, hail_name
+from hailtally.subscribers import parse_area, make_subscriber
+from hailtally import render
 
 FIX = json.loads((ROOT / "tests/fixtures/lsr_sample.geojson").read_text())
 
@@ -36,7 +36,7 @@ class T(unittest.TestCase):
         self.assertEqual(hail_name(2.75), "baseball")
     def test_end_to_end(self):
         tmp = ROOT / "tests/_tmp"
-        subprocess.run([sys.executable, "-m", "hailbrief", "daily", "--fixture",
+        subprocess.run([sys.executable, "-m", "hailtally", "daily", "--fixture",
             str(ROOT/"tests/fixtures/lsr_sample.geojson"), "--subscribers-csv",
             str(ROOT/"tests/fixtures/subscribers.csv"), "--dry-run", str(tmp/"mail"),
             "--data", str(tmp/"data"), "--end", "2026-04-14T12:00:00+00:00"],
@@ -46,14 +46,14 @@ class T(unittest.TestCase):
         import email
         text = email.message_from_bytes((tmp/"mail"/mails[0]).read_bytes(), policy=email.policy.default).get_body(("plain",)).get_content()
         self.assertIn("Okmulgee", text); self.assertNotIn("Wichita", text)
-        subprocess.run([sys.executable, "-m", "hailbrief", "site", "--data", str(tmp/"data"),
+        subprocess.run([sys.executable, "-m", "hailtally", "site", "--data", str(tmp/"data"),
             "--out", str(tmp/"site")], cwd=ROOT, check=True)
         self.assertTrue((tmp/"site/reports/OK/2026-04-14.html").exists())
 
     def test_test_message_respects_area(self):
-        from hailbrief.__main__ import build_test_message
+        from hailtally.__main__ import build_test_message
         import email as em
-        m = build_test_message("t@example.com", "HailBrief <t@example.com>")
+        m = build_test_message("t@example.com", "Hail Tally <t@example.com>")
         m = em.message_from_bytes(bytes(m), policy=em.policy.default)
         body = m.get_body(("plain",)).get_content()
         self.assertNotIn("Carbon County", body)
@@ -64,7 +64,7 @@ class T(unittest.TestCase):
         tmp = ROOT / "tests/_tmp2"
         (tmp/"data"/"sent").mkdir(parents=True, exist_ok=True)
         (tmp/"data"/"sent"/"2026-04-14").write_text("x")
-        out = subprocess.run([sys.executable, "-m", "hailbrief", "daily", "--fixture",
+        out = subprocess.run([sys.executable, "-m", "hailtally", "daily", "--fixture",
             str(ROOT/"tests/fixtures/lsr_sample.geojson"), "--subscribers-csv",
             str(ROOT/"tests/fixtures/subscribers.csv"), "--data", str(tmp/"data"),
             "--end", "2026-04-14T12:00:00+00:00"], cwd=ROOT, check=True,
@@ -75,10 +75,10 @@ class T(unittest.TestCase):
     def test_site_has_signup_link(self):
         tmp = ROOT / "tests/_tmp3"
         (tmp/"data").mkdir(parents=True, exist_ok=True)
-        subprocess.run([sys.executable, "-m", "hailbrief", "site", "--data", str(tmp/"data"),
+        subprocess.run([sys.executable, "-m", "hailtally", "site", "--data", str(tmp/"data"),
             "--out", str(tmp/"site")], cwd=ROOT, check=True, capture_output=True)
         page = (tmp/"site"/"index.html").read_text()
-        self.assertIn('href="https://hailbrief.gumroad.com/l/hailbrief">Sign up', page)
+        self.assertIn('href="https://hailtally.gumroad.com/l/hailtally">Sign up', page)
         self.assertNotIn("CHECKOUT_LINK", page)
         import shutil; shutil.rmtree(tmp)
 

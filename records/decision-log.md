@@ -69,3 +69,9 @@ Newest first. Each entry: date, decision, why, evidence, how we'd know it was wr
 - **Local lead-gen ("rank and rent") site:** needs a domain (costs money), months of SEO and sales calls to contractors.
 - **Downspout+ growth:** already exists as its own business and needs field labor; outside this experiment's "no owner operator" goal.
 - **Print-on-demand / Etsy:** Etsy charges listing fees ($0 capital rule) and crowded markets.
+
+## 2026-12-26: Renamed HailBrief to Hail Tally
+- Why: hailbrief.io is an existing hail product (Keystone Systems LLC) with a free hail map, a free ZIP check, free morning hail email alerts and $12.99 address reports. Same name in the same market risks confusion and a trademark claim, so the name had to go. My miss: I did not search the name before launch.
+- Checked: "Hail Tally" and "HailTally" return no product on a web search or on GitHub; hailtally.com does not answer. Ruled out Storm Ledger (GitHub has a snow-contractor and a Florida insurance-claim project under it), Storm Roster (a storm-restoration staffing service), Storm Tally (a storm scoreboard app placeholder). USPTO was not searched.
+- What changed: brand in code, emails, site, scanner app and icons; Python package hailbrief -> hailtally; repo and Pages address; Gumroad product name and link. Kept: hailbriefinfo@gmail.com (Gmail address change is optional), the app's saved-data keys, all secrets and payout setup.
+- Positioning vs hailbrief.io's free alerts: theirs is radar-estimated hail by ZIP radius, hail only. Ours is NWS ground reports (spotters, law enforcement, public) with the reporter's remarks, plus damaging wind and tornado reports, filtered by county, plus the canvass scanner. Hail-only roofers can get a close substitute free, so marketing leads with wind and tornado reports for siding and restoration crews. Price stays $9 until there is data.

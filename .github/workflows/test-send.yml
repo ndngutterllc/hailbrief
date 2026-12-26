@@ -13,5 +13,5 @@ jobs:
           SMTP_PORT: "587"
           SMTP_USER: hailbriefinfo@gmail.com
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
-          MAIL_FROM: "HailBrief <hailbriefinfo@gmail.com>"
-        run: python -m hailbrief test-send
+          MAIL_FROM: "Hail Tally <hailbriefinfo@gmail.com>"
+        run: python -m hailtally test-send

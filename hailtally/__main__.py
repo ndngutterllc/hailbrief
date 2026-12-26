@@ -1,8 +1,8 @@
-"""HailBrief command line.
+"""Hail Tally command line.
 
-  python -m hailbrief daily  [--fixture F] [--subscribers-csv F] [--dry-run DIR]
-  python -m hailbrief site   [--data data] [--static site] [--out _site]
-  python -m hailbrief weekly [--sales-fixture F] [--subscribers-csv F]
+  python -m hailtally daily  [--fixture F] [--subscribers-csv F] [--dry-run DIR]
+  python -m hailtally site   [--data data] [--static site] [--out _site]
+  python -m hailtally weekly [--sales-fixture F] [--subscribers-csv F]
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def load_subscribers(csv_path: str | None) -> list[Subscriber]:
     if csv_path:
         return from_csv(csv_path)
     token = os.environ.get("GUMROAD_TOKEN")
-    product = os.environ.get("GUMROAD_PRODUCT_ID") or "hailbrief"
+    product = os.environ.get("GUMROAD_PRODUCT_ID") or "ngewdw"
     if not token:
         raise SystemExit("No subscriber source: set GUMROAD_TOKEN, or pass --subscribers-csv")
     return from_gumroad(token, product)
@@ -57,7 +57,7 @@ def cmd_daily(a) -> None:
         return
     subs = load_subscribers(a.subscribers_csv)
     heartbeat = end.astimezone(render.CENTRAL).weekday() == 0  # Monday
-    sender = os.environ.get("MAIL_FROM", "HailBrief <reports@example.invalid>")
+    sender = os.environ.get("MAIL_FROM", "Hail Tally <reports@example.invalid>")
     from .mailer import build, send_all
     msgs = []
     for s in subs:
@@ -131,7 +131,7 @@ def cmd_site(a) -> None:
     links = "".join(f"<a href='reports/{s}/index.html'>{s}</a> " for s in sorted(states_seen))
     idx = out / "index.html"
     page = idx.read_text().replace("<!--STATE_LINKS-->", links or "Coming soon.")
-    checkout = (os.environ.get("CHECKOUT_URL") or "https://hailbrief.gumroad.com/l/hailbrief").strip()
+    checkout = (os.environ.get("CHECKOUT_URL") or "https://hailtally.gumroad.com/l/hailtally").strip()
     if checkout.startswith("https://"):
         page = page.replace("CHECKOUT_LINK", html.escape(checkout, quote=True))
     else:  # no checkout yet: no dead Sign up button
@@ -143,7 +143,7 @@ def cmd_site(a) -> None:
     page = page.replace("<p>Questions: CONTACT_EMAIL</p>",
                         f"<p>Questions: {html.escape(contact)}</p>" if contact else "")
     idx.write_text(page)
-    base = os.environ.get("SITE_URL", "https://ndngutterllc.github.io/hailbrief/")
+    base = os.environ.get("SITE_URL", "https://ndngutterllc.github.io/hailtally/")
     urls = [base, f"{base}app/"] + [f"{base}reports/{st}/index.html" for st in sorted(states_seen)]
     urls += [f"{base}reports/{st}/{day}.html" for st in sorted(states_seen) for day in sorted(by_state[st])]
     (out / "sitemap.xml").write_text(
@@ -166,7 +166,7 @@ def cmd_weekly(a) -> None:
         sales = json.loads(Path(a.sales_fixture).read_text())
     else:
         sales = gumroad_sales_between(os.environ["GUMROAD_TOKEN"],
-                                      os.environ.get("GUMROAD_PRODUCT_ID") or "hailbrief",
+                                      os.environ.get("GUMROAD_PRODUCT_ID") or "ngewdw",
                                       start.isoformat(), end.isoformat())
     gross = sum(int(s.get("price", 0)) for s in sales) / 100
     fees = sum(int(s.get("gumroad_fee", 0) or 0) for s in sales) / 100
@@ -196,7 +196,7 @@ def cmd_weekly(a) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(prog="hailbrief")
+    p = argparse.ArgumentParser(prog="hailtally")
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("daily")
     d.add_argument("--fixture"); d.add_argument("--subscribers-csv")

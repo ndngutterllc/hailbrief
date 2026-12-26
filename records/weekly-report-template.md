@@ -1,4 +1,4 @@
-# HailBrief weekly report: {week_start} to {week_end}
+# Hail Tally weekly report: {week_start} to {week_end}
 
 | Measure | Value |
 |---|---|

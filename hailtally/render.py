@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from .reports import Report
 
-BRAND = "HailBrief"
+BRAND = "Hail Tally"
 CENTRAL = ZoneInfo("America/Chicago")
 ATTRIBUTION = ("Source: National Weather Service Local Storm Reports via the "
                "Iowa Environmental Mesonet. Preliminary reports; locations and "
@@ -102,14 +102,14 @@ PAGE_HEAD = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
 <link rel="stylesheet" href="{root}style.css"></head><body>
-<header><a class="logo" href="{root}index.html">HailBrief</a>
+<header><a class="logo" href="{root}index.html">Hail Tally</a>
 <a class="cta" href="{root}index.html#pricing">Get your counties by email</a></header><main>"""
 PAGE_FOOT = """</main><footer><p>{attr}</p></footer></body></html>"""
 
 
 def state_day_page(state: str, date_label: str, reports: list[Report], root: str) -> str:
     e = html.escape
-    title = f"{state} hail and wind damage reports, {date_label} | HailBrief"
+    title = f"{state} hail and wind damage reports, {date_label} | Hail Tally"
     desc = (f"Hail 1 inch and larger, damaging wind and tornado reports in {state} "
             f"for {date_label}, by county, with map links.")
     body = [f"<h1>{e(state)} storm damage reports: {e(date_label)}</h1>"]
@@ -127,14 +127,14 @@ def state_day_page(state: str, date_label: str, reports: list[Report], root: str
                         f"<td><a href='{e(r.map_link)}' rel='nofollow'>map</a></td></tr>")
         body.append("</table>")
     body.append("<p class='pitch'>Want this for just your counties in your inbox by "
-                "7 AM? <a href='" + root + "index.html#pricing'>HailBrief is $9 a month</a>.</p>")
+                "7 AM? <a href='" + root + "index.html#pricing'>Hail Tally is $9 a month</a>.</p>")
     return (PAGE_HEAD.format(title=e(title), desc=e(desc), root=root)
             + "".join(body) + PAGE_FOOT.format(attr=e(ATTRIBUTION)))
 
 
 def state_index_page(state: str, days: list[tuple[str, int]], root: str) -> str:
     e = html.escape
-    title = f"{state} hail reports by day | HailBrief"
+    title = f"{state} hail reports by day | Hail Tally"
     items = "".join(f"<li><a href='{e(d)}.html'>{e(d)}</a> &middot; {n} report"
                     f"{'' if n == 1 else 's'}</li>" for d, n in days)
     body = (f"<h1>{e(state)} hail and wind damage reports by day</h1>"

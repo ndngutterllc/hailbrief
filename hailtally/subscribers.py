@@ -1,7 +1,7 @@
 """Subscriber list: who gets which counties.
 
 Two sources:
-  * Gumroad (production): active members of the HailBrief membership product,
+  * Gumroad (production): active members of the Hail Tally membership product,
     with their service area taken from a checkout custom field.
   * CSV (testing / manual fallback): email,area
 

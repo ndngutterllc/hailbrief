@@ -20,7 +20,7 @@ from dataclasses import dataclass, asdict
 from datetime import datetime, timedelta, timezone
 
 IEM_LSR_URL = "https://mesonet.agron.iastate.edu/geojson/lsr.py"
-USER_AGENT = "HailBrief/0.1 (daily storm report digest)"
+USER_AGENT = "HailTally/0.1 (daily storm report digest)"
 
 # Thresholds for a report to count as "roof-relevant".
 HAIL_MIN_INCHES = 1.0      # quarter size; common threshold for shingle damage

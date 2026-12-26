@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HailBrief Storm Scanner</title>
+<title>Hail Tally Storm Scanner</title>
 <meta name="description" content="Free storm scanner: National Weather Service hail, wind and tornado reports near you, on a map, sorted worst and freshest first.">
 <meta name="theme-color" content="#14213d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="HailBrief">
+<meta name="apple-mobile-web-app-title" content="Hail Tally">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600;700&display=swap');
@@ -117,7 +117,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1 class="app-title">HailBrief — Storm Scanner</h1>
+  <h1 class="app-title">Hail Tally — Storm Scanner</h1>
   <div class="app-sub">NWS hail &amp; wind reports near <b id="homeName">you</b> · free public feed · <a href="../index.html">Get your counties by email</a></div>
 
   <div class="controls" id="homeBox">
@@ -179,7 +179,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* ============================================================
-   HailBrief Storm Scanner (installable web app, based on Steve's storm scanner v1)
+   Hail Tally Storm Scanner (installable web app, based on Steve's storm scanner v1)
    Forward-compatible with CRM: each hit normalizes via toStormLead()
    into a flat record ready to drop into a Firestore "stormLeads"
    collection (its own category, separate from regular leads).

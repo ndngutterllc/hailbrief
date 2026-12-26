@@ -1,4 +1,4 @@
-# HailBrief operating procedures
+# Hail Tally operating procedures
 
 ## How it runs (once set up)
 1. **Daily, 12:00 UTC (6 AM CT in winter, 7 AM CT in summer):** GitHub Action `daily.yml`

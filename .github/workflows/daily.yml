@@ -32,16 +32,16 @@ jobs:
           SMTP_PORT: "587"
           SMTP_USER: hailbriefinfo@gmail.com
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
-          MAIL_FROM: "HailBrief <hailbriefinfo@gmail.com>"
+          MAIL_FROM: "Hail Tally <hailbriefinfo@gmail.com>"
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
-            python -m hailbrief daily --dry-run out/mail
+            python -m hailtally daily --dry-run out/mail
           else
-            python -m hailbrief daily
+            python -m hailtally daily
           fi
       - name: Save the day's data
         run: |
-          git config user.name "hailbrief-bot"
+          git config user.name "hailtally-bot"
           git config user.email "actions@users.noreply.github.com"
           git add data/ data/sent/ 2>/dev/null || git add data/
           git diff --cached --quiet || git commit -m "data: $(date -u +%F)"
@@ -51,7 +51,7 @@ jobs:
           CHECKOUT_URL: ${{ vars.CHECKOUT_URL }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           GOOGLE_SITE_VERIFICATION: "wL9w5M8XMOlb270V_VgjeFDKgFH_JBwVkJHE7R6ghvk"
-        run: python -m hailbrief site
+        run: python -m hailtally site
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
       - uses: actions/deploy-pages@v4

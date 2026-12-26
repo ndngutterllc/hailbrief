@@ -1,6 +1,6 @@
 {
-  "name": "HailBrief Storm Scanner",
-  "short_name": "HailBrief",
+  "name": "Hail Tally Storm Scanner",
+  "short_name": "Hail Tally",
   "description": "National Weather Service hail, wind and tornado reports near you.",
   "start_url": "./",
   "scope": "./",
