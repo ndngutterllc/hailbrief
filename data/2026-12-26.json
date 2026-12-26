@@ -155,20 +155,6 @@
  },
  {
   "kind": "wind",
-  "valid_utc": "2026-12-25T15:26:00Z",
-  "magnitude": null,
-  "unit": "",
-  "city": "3 S Vassalboro",
-  "county": "Kennebec",
-  "state": "ME",
-  "lat": 44.42,
-  "lon": -69.67,
-  "remark": "Webber Pond Road closed; trees and wires down in road.",
-  "source": "Department of Hig",
-  "wfo": "GYX"
- },
- {
-  "kind": "wind",
   "valid_utc": "2026-12-25T17:21:00Z",
   "magnitude": null,
   "unit": "",
@@ -183,16 +169,30 @@
  },
  {
   "kind": "wind",
-  "valid_utc": "2026-12-25T14:20:00Z",
-  "magnitude": 71.0,
+  "valid_utc": "2026-12-26T12:00:00Z",
+  "magnitude": 90.0,
   "unit": "mph",
-  "city": "1 S Bordeaux",
-  "county": "Platte",
-  "state": "WY",
-  "lat": 41.93,
-  "lon": -104.94,
-  "remark": "Observation Site ID: KBRX Data Provider: Synoptic (WYDOT)",
+  "city": "Crystal Summit",
+  "county": "Pierce",
+  "state": "WA",
+  "lat": 46.94,
+  "lon": -121.5,
+  "remark": "CMT69.",
   "source": "Mesonet",
-  "wfo": "CYS"
+  "wfo": "SEW"
+ },
+ {
+  "kind": "wind",
+  "valid_utc": "2026-12-26T12:00:00Z",
+  "magnitude": 81.0,
+  "unit": "mph",
+  "city": "Sunrise Upper",
+  "county": "Pierce",
+  "state": "WA",
+  "lat": 46.92,
+  "lon": -121.65,
+  "remark": "SUN69.",
+  "source": "Mesonet",
+  "wfo": "SEW"
  }
 ]
