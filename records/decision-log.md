@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date, decision, why, evidence, how we'd know it was wrong.
 
+## 2026-12-26 — Free storm scanner web app at /app/ (no Play Store)
+- **Owner asked:** could his storm scanner be a Play Store app? Chose the free step: an installable web app on the HailBrief site.
+- **Built from** his storm_scanner.html: HailBrief branding, home base set by location, typed town (OpenStreetMap lookup) or map tap, saved on the device; nationwide feed with radius filter; report text escaped; manifest, icons and service worker so phones offer "Add to Home screen". Linked from the main site and the sitemap.
+- **Verified:** live page loaded, a typed town (Denver, CO) set the home base, and the feed returned 30 reports within 75 miles.
+- **Why free:** a Play developer account costs $25 and new personal accounts need a 12-tester, 14-day closed test. Revisit once there is revenue.
+- **Role:** a free tool that brings storm crews to the site, where the $9 email is offered.
+
 ## 2026-12-26 — Price positioning: about 90% less than a paid hail map
 - **Owner's idea:** "80% of possible outcome for 90% reduction in cost."
 - **How it's worded:** only claims we can back. $108 a year vs. paid hail maps at about $1,000 to $2,000 a year (Interactive Hail Maps' published plan totals). The "80% of outcome" part is not stated as a number; the site lists plainly what HailBrief does and does not include. No competitor is named.
