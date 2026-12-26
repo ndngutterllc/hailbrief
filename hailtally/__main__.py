@@ -16,7 +16,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import render
+from . import history, render
 from .reports import Report, fetch_reports, parse_geojson
 from .subscribers import (Subscriber, from_csv, from_gumroad,
                           gumroad_sales_between)
@@ -47,6 +47,8 @@ def cmd_daily(a) -> None:
     (data_dir / f"{date_label}.json").write_text(
         json.dumps([r.to_dict() for r in reports], indent=1))
     print(f"{len(reports)} roof-relevant reports saved for {date_label}")
+    if not a.fixture:
+        print(f"history: {history.merge(data_dir / 'history', reports)} new reports added")
 
     sent_marker = data_dir / "sent" / date_label
     if not a.dry_run and sent_marker.exists():
@@ -119,19 +121,19 @@ def cmd_site(a) -> None:
         states_seen |= set(per)
         for st, rs in per.items():
             by_state[st][day] = rs
+    base = os.environ.get("SITE_URL", "https://ndngutterllc.github.io/hailtally/")
+    checkout = (os.environ.get("CHECKOUT_URL") or "https://hailtally.gumroad.com/l/hailtally").strip()
+    county_urls = build_county_pages(out, data / "history", base, checkout, states_seen, by_state, a)
+    states_seen |= {st for st, _ in county_urls}
     for st in sorted(states_seen):
         d = out / "reports" / st
         d.mkdir(parents=True, exist_ok=True)
-        listing = []
         for day in sorted(by_state[st], reverse=True):
             rs = by_state[st][day]
             (d / f"{day}.html").write_text(render.state_day_page(st, day, rs, "../../"))
-            listing.append((day, len(rs)))
-        (d / "index.html").write_text(render.state_index_page(st, listing, "../../"))
     links = "".join(f"<a href='reports/{s}/index.html'>{s}</a> " for s in sorted(states_seen))
     idx = out / "index.html"
     page = idx.read_text().replace("<!--STATE_LINKS-->", links or "Coming soon.")
-    checkout = (os.environ.get("CHECKOUT_URL") or "https://hailtally.gumroad.com/l/hailtally").strip()
     if checkout.startswith("https://"):
         page = page.replace("CHECKOUT_LINK", html.escape(checkout, quote=True))
     else:  # no checkout yet: no dead Sign up button
@@ -143,8 +145,8 @@ def cmd_site(a) -> None:
     page = page.replace("<p>Questions: CONTACT_EMAIL</p>",
                         f"<p>Questions: {html.escape(contact)}</p>" if contact else "")
     idx.write_text(page)
-    base = os.environ.get("SITE_URL", "https://ndngutterllc.github.io/hailtally/")
     urls = [base, f"{base}app/"] + [f"{base}reports/{st}/index.html" for st in sorted(states_seen)]
+    urls += [u for _, u in sorted(county_urls)]
     urls += [f"{base}reports/{st}/{day}.html" for st in sorted(states_seen) for day in sorted(by_state[st])]
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -156,7 +158,53 @@ def cmd_site(a) -> None:
         page = idx.read_text().replace(
             "<head>", f'<head>\n<meta name="google-site-verification" content="{gv}">', 1)
         idx.write_text(page)
-    print(f"site built: {len(states_seen)} states, {len(days)} days, {len(urls)} urls -> {out}")
+    print(f"site built: {len(states_seen)} states, {len(county_urls)} county pages, "
+          f"{len(days)} days, {len(urls)} urls -> {out}")
+
+
+def county_qualifies(stats: dict) -> bool:
+    """Skip thin pages: need two hail days, or three days with any damage report."""
+    return len(stats["hail_days"]) >= 2 or len(stats["days"]) >= 3
+
+
+def build_county_pages(out: Path, hdir: Path, base: str, checkout: str,
+                       states_seen: set, by_state: dict, a) -> list[tuple[str, str]]:
+    today = datetime.now(timezone.utc).date()
+    since = today.replace(year=today.year - a.history_years)
+    rows = history.load_window(hdir, since) if hdir.exists() else []
+    groups: dict[tuple[str, str], list[Report]] = defaultdict(list)
+    for r in rows:
+        if r.county:
+            groups[(r.state, r.county.strip())].append(r)
+    hubs: dict[str, list] = defaultdict(list)
+    urls: list[tuple[str, str]] = []
+    for (st, county), rs in sorted(groups.items()):
+        stats = render.county_stats(rs)
+        if not county_qualifies(stats):
+            continue
+        slug = render.county_slug(county)
+        url = f"{base}reports/{st}/{slug}.html"
+        d = out / "reports" / st
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{slug}.html").write_text(render.county_page(
+            st, county, rs, since.isoformat(), "../../", url, checkout))
+        last = max(stats["days"]) if stats["days"] else ""
+        hubs[st].append((render.county_label(st, county), slug, len(stats["hail_days"]), last))
+        urls.append((st, url))
+    for st in sorted(set(hubs) | states_seen):
+        d = out / "reports" / st
+        d.mkdir(parents=True, exist_ok=True)
+        days = [(day, len(by_state[st][day])) for day in sorted(by_state.get(st, {}), reverse=True)]
+        (d / "index.html").write_text(render.state_hub_page(st, hubs.get(st, []), days,
+                                                            "../../", since.isoformat()))
+    return urls
+
+
+def cmd_history(a) -> None:
+    hdir = Path(a.data) / "history"
+    added = history.backfill(hdir, a.years)
+    added += history.refresh(hdir, a.refresh_days)
+    print(f"history: {added} new reports")
 
 
 def cmd_weekly(a) -> None:
@@ -207,11 +255,16 @@ def main() -> None:
     s.add_argument("--static", default=str(ROOT / "site"))
     s.add_argument("--out", default=str(ROOT / "_site"))
     s.add_argument("--keep-days", type=int, default=90)
+    s.add_argument("--history-years", type=int, default=3)
+    h = sub.add_parser("history")
+    h.add_argument("--data", default=str(ROOT / "data"))
+    h.add_argument("--years", type=int, default=3)
+    h.add_argument("--refresh-days", type=int, default=7)
     sub.add_parser("test-send")
     w = sub.add_parser("weekly")
     w.add_argument("--sales-fixture"); w.add_argument("--subscribers-csv")
     a = p.parse_args()
-    {"daily": cmd_daily, "site": cmd_site, "weekly": cmd_weekly,
+    {"daily": cmd_daily, "site": cmd_site, "weekly": cmd_weekly, "history": cmd_history,
      "test-send": cmd_test_send}[a.cmd](a)
 
 

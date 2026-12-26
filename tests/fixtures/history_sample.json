@@ -1,0 +1,74 @@
+[
+ {
+  "kind": "hail",
+  "valid_utc": "2025-05-02T22:15:00Z",
+  "magnitude": 1.75,
+  "city": "3 N Henryetta",
+  "county": "Okmulgee",
+  "state": "OK",
+  "lat": 35.48,
+  "lon": -95.98,
+  "remark": "golf ball hail <b>x</b>",
+  "source": "Trained Spotter"
+ },
+ {
+  "kind": "hail",
+  "valid_utc": "2025-06-10T22:15:00Z",
+  "magnitude": 1.0,
+  "city": "Okmulgee",
+  "county": "Okmulgee",
+  "state": "OK",
+  "lat": 35.62,
+  "lon": -95.96,
+  "remark": "",
+  "source": "Trained Spotter"
+ },
+ {
+  "kind": "wind",
+  "valid_utc": "2025-06-10T22:15:00Z",
+  "magnitude": null,
+  "city": "Morris",
+  "county": "Okmulgee",
+  "state": "OK",
+  "lat": 35.6,
+  "lon": -95.86,
+  "remark": "trees down",
+  "source": "Trained Spotter"
+ },
+ {
+  "kind": "hail",
+  "valid_utc": "2026-04-20T22:15:00Z",
+  "magnitude": 2.75,
+  "city": "Tulsa",
+  "county": "Tulsa",
+  "state": "OK",
+  "lat": 36.15,
+  "lon": -95.99,
+  "remark": "",
+  "source": "Trained Spotter"
+ },
+ {
+  "kind": "hail",
+  "valid_utc": "2025-04-01T22:15:00Z",
+  "magnitude": 1.25,
+  "city": "Lake Charles",
+  "county": "Calcasieu",
+  "state": "LA",
+  "lat": 30.2,
+  "lon": -93.2,
+  "remark": "",
+  "source": "Trained Spotter"
+ },
+ {
+  "kind": "hail",
+  "valid_utc": "2025-04-09T22:15:00Z",
+  "magnitude": 1.5,
+  "city": "Sulphur",
+  "county": "Calcasieu",
+  "state": "LA",
+  "lat": 30.23,
+  "lon": -93.37,
+  "remark": "",
+  "source": "Trained Spotter"
+ }
+]

@@ -82,5 +82,26 @@ class T(unittest.TestCase):
         self.assertNotIn("CHECKOUT_LINK", page)
         import shutil; shutil.rmtree(tmp)
 
+    def test_county_pages(self):
+        from hailtally import history
+        tmp = ROOT / "tests/_tmp4"
+        rows = json.loads((ROOT / "tests/fixtures/history_sample.json").read_text())
+        self.assertEqual(history.merge(tmp/"data"/"history", rows), 6)
+        self.assertEqual(history.merge(tmp/"data"/"history", rows), 0)  # no duplicates
+        out = subprocess.run([sys.executable, "-m", "hailtally", "site", "--data", str(tmp/"data"),
+            "--out", str(tmp/"site")], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+        self.assertIn("2 county pages", out)
+        okm = (tmp/"site"/"reports"/"OK"/"okmulgee.html").read_text()
+        self.assertIn("Did it hail in Okmulgee County, Oklahoma?", okm)
+        self.assertIn("<b>2 days</b>", okm)
+        self.assertIn("1.75&quot; (golf ball)", okm)
+        self.assertNotIn("<b>x</b>", okm)  # report text is escaped
+        self.assertIn("hailtally.gumroad.com/l/hailtally", okm)
+        self.assertFalse((tmp/"site"/"reports"/"OK"/"tulsa.html").exists())  # one day: too thin
+        self.assertIn("Calcasieu Parish", (tmp/"site"/"reports"/"LA"/"index.html").read_text())
+        sm = (tmp/"site"/"sitemap.xml").read_text()
+        self.assertIn("reports/OK/okmulgee.html", sm)
+        import shutil; shutil.rmtree(tmp)
+
 if __name__ == "__main__":
     unittest.main()
