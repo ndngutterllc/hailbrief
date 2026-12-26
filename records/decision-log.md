@@ -98,3 +98,6 @@ Newest first. Each entry: date, decision, why, evidence, how we'd know it was wr
 
 ## 2026-12-26: Facebook page renamed by the owner
 - Owner renamed the Facebook page to Hail Tally at facebook.com/HailTally. Linked from the site footer on every page and added to the listing kit.
+
+## 2026-12-26 — AlternativeTo listing
+Submitted Hail Tally to AlternativeTo's free review queue (no paid priority). No genuine alternatives exist on the site, so none were linked. SaaSHub blocked automated sign-up; Capterra/G2 needs a business email or LinkedIn; Product Hunt held pending owner.
