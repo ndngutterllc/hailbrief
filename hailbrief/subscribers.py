@@ -51,6 +51,9 @@ def parse_area(text: str) -> tuple[set[str], set[tuple[str, str]]]:
         chunk = chunk.strip()
         if not chunk:
             continue
+        if chunk.upper().replace(".", "") in ("ALL", "US", "USA", "NATIONWIDE", "US: ALL", "USA: ALL"):
+            whole.update(US_STATES)  # nationwide, for crews that travel (PDR, restoration)
+            continue
         if ":" in chunk:
             st, rest = chunk.split(":", 1)
         else:

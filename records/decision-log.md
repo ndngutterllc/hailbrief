@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, why, evidence, how we'd know it was wrong.
 
+## 2026-12-26 — Add paintless dent repair (PDR) and auto glass as buyers; nationwide option
+- **Evidence:** NPR (2014) on PDR techs who travel state to state for hail, one "on the road for 6 - 7 months of the year", finding storms by watching weather reports. Interactive Hail Maps says its subscribers are "Mostly roofing and exterior contractors, public adjusters, paintless dent repair (PDR) companies", on plans of $999 to $1,999 a year (read Dec 26, 2026).
+- **Decision:** members can type "Nationwide" for every state. Same $9 price for now. Not yet decided whether PDR is a better first market than roofers: they travel and pay for data, but likely already use paid maps.
+- **Possible later change:** a hail-only option, since wind reports matter little for car dents.
+
 ## 2026-12-26 — Target buyer is roofers, siding and storm restoration contractors, not gutter crews
 - **Evidence:** the owner, who runs a gutter business and is in many gutter groups, says gutter crews don't storm chase; roofers do.
 - **Decision:** lead the site and outreach with roofing, siding and storm restoration contractors (ABC Supply: "Hail can cause extensive damage to roofing and siding"). Public adjusters are a possible later buyer, not yet checked. Gutter groups are not the first channel. The owner made a HailBrief Facebook business page (he owns it). First outreach: roofers he already works with.

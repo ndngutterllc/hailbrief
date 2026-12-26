@@ -20,6 +20,10 @@ class T(unittest.TestCase):
         whole, c = parse_area("OK: Tulsa, Creek County; ks: all; garbage")
         self.assertEqual(whole, {"KS"})
         self.assertEqual(c, {("OK", "tulsa"), ("OK", "creek")})
+    def test_nationwide(self):
+        whole, c = parse_area("Nationwide")
+        self.assertIn("OK", whole); self.assertIn("WY", whole); self.assertEqual(len(c), 0)
+
     def test_matching(self):
         rs = parse_geojson(FIX)
         s = make_subscriber("a@x.com", "OK: Tulsa, Okmulgee")
