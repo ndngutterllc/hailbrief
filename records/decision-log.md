@@ -2,9 +2,9 @@
 
 Newest first. Each entry: date, decision, why, evidence, how we'd know it was wrong.
 
-## 2026-12-26 — Target buyer is roofers, not gutter crews
+## 2026-12-26 — Target buyer is roofers, siding and storm restoration contractors, not gutter crews
 - **Evidence:** the owner, who runs a gutter business and is in many gutter groups, says gutter crews don't storm chase; roofers do.
-- **Decision:** lead the site and outreach with roofing contractors. Gutter groups are not the first channel. The owner made a HailBrief Facebook business page (he owns it). First outreach: roofers he already works with.
+- **Decision:** lead the site and outreach with roofing, siding and storm restoration contractors (ABC Supply: "Hail can cause extensive damage to roofing and siding"). Public adjusters are a possible later buyer, not yet checked. Gutter groups are not the first channel. The owner made a HailBrief Facebook business page (he owns it). First outreach: roofers he already works with.
 - **Wrong if:** roofers he knows say they already get this free or don't want it. Then revisit the business choice.
 
 ## 2026-12-26 — Two daily runs, off the top of the hour

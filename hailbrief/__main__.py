@@ -143,7 +143,20 @@ def cmd_site(a) -> None:
     page = page.replace("<p>Questions: CONTACT_EMAIL</p>",
                         f"<p>Questions: {html.escape(contact)}</p>" if contact else "")
     idx.write_text(page)
-    print(f"site built: {len(states_seen)} states, {len(days)} days -> {out}")
+    base = os.environ.get("SITE_URL", "https://ndngutterllc.github.io/hailbrief/")
+    urls = [base] + [f"{base}reports/{st}/index.html" for st in sorted(states_seen)]
+    urls += [f"{base}reports/{st}/{day}.html" for st in sorted(states_seen) for day in sorted(by_state[st])]
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"<url><loc>{html.escape(u)}</loc></url>\n" for u in urls)
+        + "</urlset>\n")
+    gv = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+    if gv and gv.replace("-", "").replace("_", "").isalnum():
+        page = idx.read_text().replace(
+            "<head>", f'<head>\n<meta name="google-site-verification" content="{gv}">', 1)
+        idx.write_text(page)
+    print(f"site built: {len(states_seen)} states, {len(days)} days, {len(urls)} urls -> {out}")
 
 
 def cmd_weekly(a) -> None:
