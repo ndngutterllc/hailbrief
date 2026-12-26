@@ -56,5 +56,27 @@ class T(unittest.TestCase):
         self.assertIn("Tulsa County", body)
         self.assertIn("in 4 counties", m["Subject"])
 
+    def test_sent_marker_skips_second_run(self):
+        tmp = ROOT / "tests/_tmp2"
+        (tmp/"data"/"sent").mkdir(parents=True, exist_ok=True)
+        (tmp/"data"/"sent"/"2026-04-14").write_text("x")
+        out = subprocess.run([sys.executable, "-m", "hailbrief", "daily", "--fixture",
+            str(ROOT/"tests/fixtures/lsr_sample.geojson"), "--subscribers-csv",
+            str(ROOT/"tests/fixtures/subscribers.csv"), "--data", str(tmp/"data"),
+            "--end", "2026-04-14T12:00:00+00:00"], cwd=ROOT, check=True,
+            capture_output=True, text=True).stdout
+        self.assertIn("already sent", out)
+        import shutil; shutil.rmtree(tmp)
+
+    def test_site_has_signup_link(self):
+        tmp = ROOT / "tests/_tmp3"
+        (tmp/"data").mkdir(parents=True, exist_ok=True)
+        subprocess.run([sys.executable, "-m", "hailbrief", "site", "--data", str(tmp/"data"),
+            "--out", str(tmp/"site")], cwd=ROOT, check=True, capture_output=True)
+        page = (tmp/"site"/"index.html").read_text()
+        self.assertIn('href="https://hailbrief.gumroad.com/l/hailbrief">Sign up', page)
+        self.assertNotIn("CHECKOUT_LINK", page)
+        import shutil; shutil.rmtree(tmp)
+
 if __name__ == "__main__":
     unittest.main()

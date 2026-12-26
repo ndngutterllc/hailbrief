@@ -48,6 +48,10 @@ def cmd_daily(a) -> None:
         json.dumps([r.to_dict() for r in reports], indent=1))
     print(f"{len(reports)} roof-relevant reports saved for {date_label}")
 
+    sent_marker = data_dir / "sent" / date_label
+    if not a.dry_run and sent_marker.exists():
+        print(f"emails for {date_label} already sent: skipping")
+        return
     if not a.subscribers_csv and not os.environ.get("GUMROAD_TOKEN"):
         print("no subscriber source set yet (GUMROAD_TOKEN missing): skipping email")
         return
@@ -72,6 +76,8 @@ def cmd_daily(a) -> None:
         print(f"dry run: {len(msgs)} of {len(subs)} subscribers would get email -> {out}")
     else:
         print(f"sent {send_all(msgs) if msgs else 0} of {len(subs)} subscribers")
+        sent_marker.parent.mkdir(parents=True, exist_ok=True)
+        sent_marker.write_text(f"{len(msgs)} emails, {len(subs)} subscribers\n")
 
 
 def build_test_message(to: str, sender: str):
@@ -125,7 +131,7 @@ def cmd_site(a) -> None:
     links = "".join(f"<a href='reports/{s}/index.html'>{s}</a> " for s in sorted(states_seen))
     idx = out / "index.html"
     page = idx.read_text().replace("<!--STATE_LINKS-->", links or "Coming soon.")
-    checkout = os.environ.get("CHECKOUT_URL", "").strip()
+    checkout = (os.environ.get("CHECKOUT_URL") or "https://hailbrief.gumroad.com/l/hailbrief").strip()
     if checkout.startswith("https://"):
         page = page.replace("CHECKOUT_LINK", html.escape(checkout, quote=True))
     else:  # no checkout yet: no dead Sign up button
