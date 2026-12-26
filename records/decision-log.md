@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date, decision, why, evidence, how we'd know it was wrong.
 
+## 2026-12-26 — Price positioning: about 90% less than a paid hail map
+- **Owner's idea:** "80% of possible outcome for 90% reduction in cost."
+- **How it's worded:** only claims we can back. $108 a year vs. paid hail maps at about $1,000 to $2,000 a year (Interactive Hail Maps' published plan totals). The "80% of outcome" part is not stated as a number; the site lists plainly what HailBrief does and does not include. No competitor is named.
+
 ## 2026-12-26 — Add paintless dent repair (PDR) and auto glass as buyers; nationwide option
 - **Evidence:** NPR (2014) on PDR techs who travel state to state for hail, one "on the road for 6 - 7 months of the year", finding storms by watching weather reports. Interactive Hail Maps says its subscribers are "Mostly roofing and exterior contractors, public adjusters, paintless dent repair (PDR) companies", on plans of $999 to $1,999 a year (read Dec 26, 2026).
 - **Decision:** members can type "Nationwide" for every state. Same $9 price for now. Not yet decided whether PDR is a better first market than roofers: they travel and pay for data, but likely already use paid maps.

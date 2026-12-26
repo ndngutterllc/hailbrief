@@ -18,3 +18,7 @@ https://hailbrief.gumroad.com/l/hailbrief
 ## Post 4 (what's left out)
 HailBrief leaves out pea hail, rain and weak gusts. You get hail 1" and up, wind damage or gusts of 58 mph and up, and tornadoes. That's it.
 https://ndngutterllc.github.io/hailbrief/
+
+## Post 5 (price, for crews that travel)
+Paid hail maps commonly run $1,000 to $2,000 a year. HailBrief is $108 a year. You get every National Weather Service report of hail 1" and up, damaging wind and tornadoes, by county, in your inbox each morning. No radar swaths or address-level estimates, just where it hit and how big. Pick your counties, your states, or nationwide.
+https://hailbrief.gumroad.com/l/hailbrief
