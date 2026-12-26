@@ -267,7 +267,7 @@ def county_page(state: str, county: str, reports: list[Report], since: str,
         b.append(
             f"<p class='sum'>Since {e(nice_date(since))}, the National Weather Service logged hail "
             f"1&quot; or larger in {e(label)} on <b>{len(hd)} day{'s' if len(hd) != 1 else ''}</b>"
-            f" ({len(s['hail'])} report{'s' if len(s['hail']) != 1 else ''}). The most recent was "
+            f" ({len(s['hail'])} report{'s' if len(s['hail']) != 1 else ''}). The most recent hail day was "
             f"<b>{e(nice_date(hd[-1]))}</b>. The largest was <b>{big.magnitude or 0:.2f}&quot; "
             f"({e(hail_name_safe(big.magnitude or 0))})</b> near {e(big.city or 'an unnamed spot')} "
             f"on {e(nice_date(local_date(big.valid_utc)))}.</p>")
