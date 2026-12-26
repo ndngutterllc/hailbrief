@@ -345,7 +345,7 @@ def state_hub_page(state: str, counties: list[tuple[str, str, int, str]],
          f"<p>Counties with storm reports since {e(nice_date(since))}. "
          "Pick one to see the dates, hail sizes, towns and a map.</p><ul class='counties'>"]
     for label, slug, hd, last in sorted(counties):
-        meta = (f"{hd} hail day{'s' if hd != 1 else ''}, latest {nice_date(last)}" if hd
+        meta = (f"{hd} hail day{'s' if hd != 1 else ''}, latest storm report {nice_date(last)}" if hd
                 else f"wind or tornado reports, latest {nice_date(last)}")
         b.append(f"<li><a href='{e(slug)}.html'>{e(label)}</a> &middot; {e(meta)}</li>")
     b.append("</ul>")

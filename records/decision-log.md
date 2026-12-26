@@ -80,3 +80,9 @@ Newest first. Each entry: date, decision, why, evidence, how we'd know it was wr
 - Checked for a second business that needs no posting, texting or calls from the owner. Every channel found (Apify Store with 161,085 tools, gutter estimating software, Oklahoma oil and gas data) is crowded with existing or AI-built copies, so none passed a competitor check plus a no-outreach path to first dollars within weeks.
 - The owner's gutter Facebook groups are for knowledge sharing, not ads, so no posting there.
 - Decision: no second launch. Hail Tally keeps running at $0 (daily job, site, Gumroad) with no more owner time. Watch for the first sale and for the scheduled runs.
+
+## 2026-12-26: Free county hail history pages (owner said "Build them")
+- Buyers search "hail map [city]", "hail history by address", "did it hail in [county]", not product names. Free county pages answer that and offer the $9 county email on each one.
+- Built from 3 years of NWS Local Storm Reports (79,505 hail 1"+, damaging wind and tornado reports, Dec 2023 to now), stored in data/history/ and refreshed by the daily job.
+- 2,916 county pages plus 52 state pages, all in the sitemap. A county gets a page only with 2+ hail days or 3+ storm days, so no one-line thin pages. Each page states that reports are preliminary and not a damage determination.
+- Expect Google to take weeks to months to send visitors.
