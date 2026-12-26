@@ -313,8 +313,9 @@ def county_page(state: str, county: str, reports: list[Report], since: str,
              "$9 a month, cancel anytime.</p>")
     if checkout.startswith("https://"):
         pitch += f"<p><a class='button' href='{e(checkout, quote=True)}'>Sign up for $9 a month</a></p>"
-    pitch += (f"<p>On the road? The free <a href='{root}app/'>storm scanner</a> shows reports "
-              "around wherever you are.</p></div>")
+    pitch += (f"<p>Checking one property? The free <a href='{root}lookup/'>hail history by address</a> "
+              f"lookup shows reports near it. On the road? The free <a href='{root}app/'>storm scanner</a> "
+              "shows reports around wherever you are.</p></div>")
     b.append(pitch)
     b.append(f"<p><a href='index.html'>All {e(st_name)} counties</a></p>")
     b.append("<p class='fine'>These are preliminary National Weather Service Local Storm Reports "

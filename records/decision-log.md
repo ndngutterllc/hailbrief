@@ -91,3 +91,7 @@ Newest first. Each entry: date, decision, why, evidence, how we'd know it was wr
 - The free pages and scanner were showing the same fresh reports as the $9 email, so the email had little reason to exist. Now county pages, state pages and daily pages show only reports older than 7 days, and the scanner reads a delayed file (8 to 30 days ago) built by the daily job instead of the live NWS feed.
 - Members still get each morning's reports for their counties by email.
 - Plan from here: leave it alone in watch mode. If there is no sale by Jan 9, 2027, shut it down on the owner's word.
+
+## 2026-12-26: Address lookup and Bing/DuckDuckGo via IndexNow (owner: "yes to all of it just do it for me")
+- Free "hail history by address" lookup at /lookup/: geocodes with OpenStreetMap Nominatim in the visitor's browser and reads pre-built 1-degree tiles of reports older than 7 days. Addresses are not stored.
+- Bing and DuckDuckGo: used IndexNow instead of a Bing Webmaster Tools account. A public key file on the site proves ownership, and the daily job tells IndexNow (Bing, Yandex, Seznam, Naver; DuckDuckGo uses Bing's index) about the whole sitemap once and then only about pages with new reports. No account or sign-in for the owner.

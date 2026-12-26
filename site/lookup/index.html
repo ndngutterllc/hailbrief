@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hail history by address: free lookup | Hail Tally</title>
+<meta name="description" content="Free hail history lookup by address. See every National Weather Service hail report 1 inch and larger, plus damaging wind and tornado reports, near any US address for the last three years.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="../index.html">Hail Tally</a>
+  <a class="cta" href="../index.html#pricing">Get your counties by email</a>
+</header>
+<main>
+  <h1>Hail history by address</h1>
+  <p class="lead">Type an address to see every hail report 1&quot; and larger, plus damaging wind and tornado reports, near it in the last three years. Free, no sign-up.</p>
+  <p class="delay">Free lookups show reports older than 7 days. Members get the newest reports for their counties by email each morning, the day after the storm, for $9 a month.</p>
+
+  <form id="f" class="lookup">
+    <label for="addr">Address, town or ZIP</label>
+    <input id="addr" type="text" placeholder="123 Main St, Henryetta, OK" autocomplete="street-address" required>
+    <label for="rad">Within</label>
+    <select id="rad">
+      <option value="1">1 mile</option>
+      <option value="3">3 miles</option>
+      <option value="5" selected>5 miles</option>
+      <option value="10">10 miles</option>
+    </select>
+    <button class="button" type="submit">Look up</button>
+  </form>
+  <p id="msg" class="small"></p>
+
+  <div id="out" hidden>
+    <p class="sum" id="sum"></p>
+    <div id="map" class="map" aria-label="Map of reports near the address"></div>
+    <h2>Storm days near this address</h2>
+    <table id="tbl"><thead><tr><th>Date</th><th>Largest hail</th><th>Closest report</th><th>Other reports</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="pitch">
+    <p><b>Want these the morning after, not a week later?</b> Hail Tally emails you hail 1&quot; and larger, damaging wind and tornado reports for the counties you work, with the town, time, size and a map pin. $9 a month, cancel anytime. <a href="../index.html#pricing">See how it works</a>.</p>
+  </div>
+
+  <p class="fine">These are preliminary National Weather Service Local Storm Reports from spotters, emergency managers, the public and others, located at the reported spot. Hail can hit places nobody reports, and sizes and places can be revised. A report is not a damage determination or proof for an insurance claim. Address search by OpenStreetMap Nominatim; your address is not stored by Hail Tally.</p>
+</main>
+<footer><p>Source: National Weather Service Local Storm Reports via the Iowa Environmental Mesonet. Preliminary reports; locations and sizes can be revised. Not an official warning service.</p></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const NICK=[[4.5,"softball"],[4,"grapefruit"],[2.75,"baseball"],[2.5,"tennis ball"],[1.75,"golf ball"],[1.5,"ping pong ball"],[1.25,"half dollar"],[1,"quarter"]];
+function nick(x){for(const [s,n] of NICK){if(x>=s)return n;}return "";}
+function mi(a,b,c,d){const R=3958.8,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r;
+  const h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function fmtDate(s){const d=new Date(s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8)+"T12:00:00");
+  return d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});}
+function txt(el,s){el.textContent=s;return el;}
+let META=null, MAP=null, LAYER=null;
+async function meta(){ if(!META){ const r=await fetch("t/meta.json",{cache:"no-cache"}); META=await r.json(); } return META; }
+async function tile(k){ try{ const r=await fetch("t/"+k+".json"); return r.ok? await r.json():[]; }catch(e){ return []; } }
+async function nearby(lat,lng,radius){
+  const keys=new Set();
+  for(const dy of [-1,0,1]) for(const dx of [-1,0,1]) keys.add((Math.floor(lat)+dy)+"_"+(Math.floor(lng)+dx));
+  const all=(await Promise.all([...keys].map(tile))).flat();
+  // row: [lat, lon, kind(h/w/t), magnitude, yyyymmdd, place]
+  return all.map(r=>({lat:r[0],lng:r[1],k:r[2],m:r[3],d:String(r[4]),p:r[5],dist:mi(lat,lng,r[0],r[1])}))
+            .filter(r=>r.dist<=radius);
+}
+async function geocode(q){
+  const u="https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q="+encodeURIComponent(q);
+  const r=await fetch(u,{headers:{"Accept":"application/json"}});
+  if(!r.ok) throw new Error("search failed");
+  const j=await r.json(); if(!j.length) throw new Error("not found");
+  return {lat:+j[0].lat,lng:+j[0].lon,name:j[0].display_name};
+}
+function draw(lat,lng,radius,rows){
+  if(!window.L) return;
+  if(!MAP){ MAP=L.map('map'); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap'}).addTo(MAP); }
+  if(LAYER) LAYER.remove();
+  LAYER=L.layerGroup().addTo(MAP);
+  L.marker([lat,lng]).addTo(LAYER);
+  const c=L.circle([lat,lng],{radius:radius*1609.34,color:'#14213d',weight:1,fillOpacity:.04}).addTo(LAYER);
+  const C={h:'#1f6feb',w:'#d97706',t:'#b91c1c'};
+  rows.forEach(r=>{ const s=document.createElement('span');
+    s.textContent=(r.k==="h"?r.m.toFixed(2)+'" hail':r.k==="t"?"Tornado":(r.m?r.m+" mph wind":"Wind damage"))+" near "+(r.p||"unnamed spot")+", "+fmtDate(r.d);
+    L.circleMarker([r.lat,r.lng],{radius:6,color:C[r.k]||'#333'}).bindPopup(s).addTo(LAYER); });
+  MAP.fitBounds(c.getBounds(),{padding:[10,10]});
+}
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const q=document.getElementById('addr').value.trim(); const radius=+document.getElementById('rad').value;
+  const msg=document.getElementById('msg'), out=document.getElementById('out');
+  msg.textContent="Looking up "+q+"…";
+  try{
+    const m=await meta(); const g=await geocode(q);
+    const rows=await nearby(g.lat,g.lng,radius);
+    const days={}; rows.forEach(r=>{(days[r.d]=days[r.d]||[]).push(r);});
+    const hailDays=Object.keys(days).filter(d=>days[d].some(r=>r.k==="h"));
+    const big=rows.filter(r=>r.k==="h").sort((a,b)=>b.m-a.m)[0];
+    msg.textContent="Showing reports within "+radius+" mile"+(radius>1?"s":"")+" of "+g.name+".";
+    const sum=document.getElementById('sum');
+    sum.textContent = hailDays.length
+      ? hailDays.length+" day"+(hailDays.length>1?"s":"")+" with hail 1\" or larger reported within "+radius+" mi since "+fmtDate(m.since)+
+        ". Largest: "+big.m.toFixed(2)+"\" ("+nick(big.m)+") on "+fmtDate(big.d)+", "+big.dist.toFixed(1)+" mi away."
+      : "No hail 1\" or larger reported within "+radius+" mi between "+fmtDate(m.since)+" and "+fmtDate(m.through)+". Try a wider radius.";
+    const tb=document.querySelector('#tbl tbody'); tb.innerHTML="";
+    Object.keys(days).sort().reverse().forEach(d=>{
+      const rs=days[d], h=rs.filter(r=>r.k==="h"), o=rs.filter(r=>r.k!=="h");
+      const close=rs.slice().sort((a,b)=>a.dist-b.dist)[0];
+      const tr=document.createElement('tr');
+      tr.appendChild(txt(document.createElement('td'),fmtDate(d)));
+      tr.appendChild(txt(document.createElement('td'),h.length? Math.max(...h.map(r=>r.m)).toFixed(2)+'" ('+nick(Math.max(...h.map(r=>r.m)))+")":"none"));
+      tr.appendChild(txt(document.createElement('td'),close.dist.toFixed(1)+" mi, near "+(close.p||"unnamed spot")));
+      const w=o.filter(r=>r.k==="w").length, t=o.filter(r=>r.k==="t").length;
+      tr.appendChild(txt(document.createElement('td'),[w?w+" wind":"",t?t+" tornado":""].filter(Boolean).join(", ")||"none"));
+      tb.appendChild(tr);
+    });
+    out.hidden=false; draw(g.lat,g.lng,radius,rows);
+  }catch(err){
+    out.hidden=true;
+    msg.textContent = err.message==="not found" ? "Couldn't find that address. Try the street, town and state, or a ZIP." : "The lookup didn't load. Check your connection and try again.";
+  }
+});
+</script>
+</body>
+</html>

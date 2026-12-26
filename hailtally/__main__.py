@@ -10,6 +10,7 @@ import argparse
 import csv
 import html
 import json
+import math
 import os
 import shutil
 from collections import Counter, defaultdict
@@ -23,6 +24,7 @@ from .subscribers import (Subscriber, from_csv, from_gumroad,
 
 ROOT = Path(__file__).resolve().parent.parent
 MANAGE_URL = os.environ.get("MANAGE_URL", "https://app.gumroad.com/library")
+INDEXNOW_KEY = "6c9686ac79d1c51837d3a8652522b1da"  # public by design: site/6c9686ac79d1c51837d3a8652522b1da.txt proves the site is ours
 FREE_DELAY_DAYS = 7  # free pages and the scanner show nothing newer; members get it by email
 
 
@@ -130,6 +132,7 @@ def cmd_site(a) -> None:
     county_urls = build_county_pages(out, data / "history", base, checkout, states_seen, by_state, a,
                                      cutoff)
     write_scanner_data(out, data / "history", cutoff)
+    write_lookup_tiles(out, data / "history", cutoff, a.history_years)
     states_seen |= {st for st, _ in county_urls}
     for st in sorted(states_seen):
         d = out / "reports" / st
@@ -151,7 +154,7 @@ def cmd_site(a) -> None:
     page = page.replace("<p>Questions: CONTACT_EMAIL</p>",
                         f"<p>Questions: {html.escape(contact)}</p>" if contact else "")
     idx.write_text(page)
-    urls = [base, f"{base}app/"] + [f"{base}reports/{st}/index.html" for st in sorted(states_seen)]
+    urls = [base, f"{base}lookup/", f"{base}app/"] + [f"{base}reports/{st}/index.html" for st in sorted(states_seen)]
     urls += [u for _, u in sorted(county_urls)]
     urls += [f"{base}reports/{st}/{day}.html" for st in sorted(states_seen) for day in sorted(by_state[st])]
     (out / "sitemap.xml").write_text(
@@ -199,6 +202,8 @@ def build_county_pages(out: Path, hdir: Path, base: str, checkout: str,
     groups = {(st, display((st, slug))): rs for (st, slug), rs in groups.items()}
     hubs: dict[str, list] = defaultdict(list)
     urls: list[tuple[str, str]] = []
+    fresh: list[str] = []  # pages that gained reports since yesterday's build
+    fresh_lo = (cutoff - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
     for (st, county), rs in sorted(groups.items()):
         stats = render.county_stats(rs)
         if not county_qualifies(stats):
@@ -212,6 +217,10 @@ def build_county_pages(out: Path, hdir: Path, base: str, checkout: str,
         last = max(stats["days"]) if stats["days"] else ""
         hubs[st].append((render.county_label(st, county), slug, len(stats["hail_days"]), last))
         urls.append((st, url))
+        if any(r.valid_utc[:16] >= fresh_lo for r in rs):
+            fresh.append(url)
+            fresh.append(f"{base}reports/{st}/index.html")
+    (out / "indexnow-fresh.txt").write_text("\n".join(sorted(set(fresh))) + "\n")
     for st in sorted(set(hubs) | states_seen):
         d = out / "reports" / st
         d.mkdir(parents=True, exist_ok=True)
@@ -236,6 +245,58 @@ def write_scanner_data(out: Path, hdir: Path, cutoff: datetime, window_days: int
     (out / "app" / "reports.json").write_text(json.dumps(
         {"cutoff": cutoff.strftime("%Y-%m-%dT%H:%MZ"), "features": feats}, separators=(",", ":")))
     print(f"scanner data: {len(feats)} reports, {start:%b %d} to {cutoff:%b %d}")
+
+
+def write_lookup_tiles(out: Path, hdir: Path, cutoff: datetime, years: int) -> None:
+    """Address lookup data: reports in 1x1 degree tiles, older than the free delay."""
+    since = cutoff.date().replace(year=cutoff.year - years)
+    hi = cutoff.strftime("%Y-%m-%dT%H:%M")
+    rows = history.load_window(hdir, since) if hdir.exists() else []
+    tiles: dict[str, list] = defaultdict(list)
+    code = {"hail": "h", "wind": "w", "tornado": "t"}
+    for r in rows:
+        if r.valid_utc[:16] >= hi or not (r.lat or r.lon):
+            continue
+        day = render.local_date(r.valid_utc).replace("-", "")
+        mag = round(r.magnitude, 2) if r.magnitude else 0
+        tiles[f"{math.floor(r.lat)}_{math.floor(r.lon)}"].append(
+            [round(r.lat, 3), round(r.lon, 3), code[r.kind], mag, int(day), r.city[:40]])
+    d = out / "lookup" / "t"
+    d.mkdir(parents=True, exist_ok=True)
+    for k, v in tiles.items():
+        (d / f"{k}.json").write_text(json.dumps(v, separators=(",", ":")))
+    through = (cutoff - timedelta(days=1)).astimezone(render.CENTRAL)
+    (d / "meta.json").write_text(json.dumps({"since": since.strftime("%Y%m%d"),
+                                             "through": through.strftime("%Y%m%d")}))
+    print(f"lookup data: {sum(map(len, tiles.values()))} reports in {len(tiles)} tiles")
+
+
+def cmd_indexnow(a) -> None:
+    """Tell Bing (and through it DuckDuckGo, Yandex and others) which pages changed.
+    First run sends the whole sitemap once; later runs send only pages with new reports."""
+    import re
+    import urllib.request
+    base = os.environ.get("SITE_URL", "https://ndngutterllc.github.io/hailtally/")
+    marker = Path(a.data) / "indexnow-full-sent.txt"
+    site = Path(a.site)
+    if marker.exists():
+        urls = [u for u in (site / "indexnow-fresh.txt").read_text().split() if u]
+        urls += [base, f"{base}lookup/"] if urls else []
+    else:
+        urls = re.findall(r"<loc>([^<]+)</loc>", (site / "sitemap.xml").read_text())
+    if not urls:
+        print("indexnow: nothing new to send")
+        return
+    host = base.split("/")[2]
+    body = json.dumps({"host": host, "key": INDEXNOW_KEY,
+                       "keyLocation": f"{base}{INDEXNOW_KEY}.txt",
+                       "urlList": urls[:10000]}).encode()
+    req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
+                                 headers={"Content-Type": "application/json; charset=utf-8"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        print(f"indexnow: sent {len(urls[:10000])} urls, HTTP {resp.status}")
+    if not marker.exists():
+        marker.write_text(datetime.now(timezone.utc).isoformat() + "\n")
 
 
 def cmd_history(a) -> None:
@@ -294,6 +355,9 @@ def main() -> None:
     s.add_argument("--out", default=str(ROOT / "_site"))
     s.add_argument("--keep-days", type=int, default=90)
     s.add_argument("--history-years", type=int, default=3)
+    n = sub.add_parser("indexnow")
+    n.add_argument("--data", default=str(ROOT / "data"))
+    n.add_argument("--site", default=str(ROOT / "_site"))
     h = sub.add_parser("history")
     h.add_argument("--data", default=str(ROOT / "data"))
     h.add_argument("--years", type=int, default=3)
@@ -302,7 +366,7 @@ def main() -> None:
     w = sub.add_parser("weekly")
     w.add_argument("--sales-fixture"); w.add_argument("--subscribers-csv")
     a = p.parse_args()
-    {"daily": cmd_daily, "site": cmd_site, "weekly": cmd_weekly, "history": cmd_history,
+    {"daily": cmd_daily, "site": cmd_site, "weekly": cmd_weekly, "history": cmd_history, "indexnow": cmd_indexnow,
      "test-send": cmd_test_send}[a.cmd](a)
 
 

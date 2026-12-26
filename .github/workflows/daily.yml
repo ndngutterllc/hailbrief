@@ -60,3 +60,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
       - uses: actions/deploy-pages@v4
+      - name: Tell Bing and IndexNow search engines about new pages
+        continue-on-error: true
+        env:
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          python -m hailtally indexnow
+          git add data/indexnow-full-sent.txt 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "indexnow: first full send" && git push)

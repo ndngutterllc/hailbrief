@@ -28,3 +28,8 @@ footer{text-align:center;font-size:12px;color:#5b6472;padding:20px}
 .fine{color:#666;font-size:13px}
 @media (max-width:600px){.counties{columns:1}}
 .delay{background:#eef4ff;border-left:4px solid #1f6feb;padding:8px 12px;border-radius:4px}
+.lookup{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.lookup label{font-weight:600;font-size:14px}
+.lookup input{flex:1;min-width:220px;padding:10px;border:1px solid #bbb;border-radius:6px;font-size:16px}
+.lookup select{padding:9px;border:1px solid #bbb;border-radius:6px;font-size:16px}
+.lookup .button{margin:0;border:0;cursor:pointer;font-size:16px}

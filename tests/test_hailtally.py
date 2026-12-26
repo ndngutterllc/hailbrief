@@ -122,6 +122,10 @@ class T(unittest.TestCase):
         cities = {f["properties"]["city"] for f in scan["features"]}
         self.assertEqual(cities, {"Sapulpa", "Bristow"})
         self.assertNotIn("mesonet", (tmp/"site"/"app"/"index.html").read_text())
+        tiles = [json.loads(f.read_text()) for f in (tmp/"site"/"lookup"/"t").glob("*_*.json")]
+        places = {r[5] for t in tiles for r in t}
+        self.assertEqual(places, {"Sapulpa", "Bristow"})
+        self.assertIn("since", json.loads((tmp/"site"/"lookup"/"t"/"meta.json").read_text()))
         import shutil; shutil.rmtree(tmp)
 
 if __name__ == "__main__":
