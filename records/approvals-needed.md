@@ -26,4 +26,11 @@ After step 6, Claude runs a test pass that builds the emails without sending the
 - DONE by Claude (owner signed in himself): unpublished membership "HailBrief: daily hail and wind reports for your counties", $9 monthly, tier "HailBrief monthly", link hailbrief.gumroad.com/l/hailbrief (product id ngewdw), description, member note, required checkout field "Your counties (example: OK: Tulsa, Creek, Okmulgee; KS: all)" on all products.
 - DONE Dec 25: second draft (l/pdlgke) deleted on the owner's yes; only the HailBrief membership (l/hailbrief) remains.
 - DONE Dec 25: owner entered payout details (checked: bank account saved); owner said yes; Claude published the membership. Public page verified: https://hailbrief.gumroad.com/l/hailbrief ($9 a month).
-- LEFT for owner: Gumroad API access token (Settings > Advanced > Applications) as repo secret GUMROAD_TOKEN. Product is found by its link name 'hailbrief', so no product id secret is needed. Site Sign up button stays off until a test run reads the member list.
+- DONE Dec 26: owner added GUMROAD_TOKEN. Dry run read the member list (0 members) with no errors. Sign up button live on the site, verified.
+- (was) LEFT for owner: Gumroad API access token (Settings > Advanced > Applications) as repo secret GUMROAD_TOKEN. Product is found by its link name 'hailbrief', so no product id secret is needed. Site Sign up button stays off until a test run reads the member list.
+
+## Still unverified
+- How Gumroad returns the 'Your counties' answer through the API. First real sale will show it; check the first morning email after it.
+
+## Next owner step (needs his yes)
+- One post in his own words in contractor groups he already belongs to (draft in launch-kit.md).

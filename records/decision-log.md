@@ -2,6 +2,11 @@
 
 Newest first. Each entry: date, decision, why, evidence, how we'd know it was wrong.
 
+## 2026-12-26 — Two daily runs, off the top of the hour
+- **Evidence:** the 12:00 UTC scheduled run on Dec 26 never started (Actions history shows no scheduled run). GitHub can delay or drop scheduled runs, most often at the top of the hour.
+- **Decision:** run at 11:23 UTC with a backup at 12:53 UTC. The backup skips sending when data/sent/<date> shows the first run already sent.
+- **Wrong if:** both runs miss on the same day. Then add an outside trigger.
+
 ## 2026-12-25 — Send email through Gmail itself, not Brevo
 - **Evidence:** Brevo verified hailbriefinfo@gmail.com but flags "Freemail domain is not recommended" for DMARC. Brevo's help page says it "replaces any free email address used for sending" with a brevosend.com address, and that sending from a free address "will cause your emails to be rejected or filtered to spam" (help.brevo.com article 14925263522578, read Dec 25, 2026).
 - **Decision:** send through smtp.gmail.com with an app password on the HailBrief Gmail account. Mail then comes from Gmail's own servers, so it passes Gmail's DMARC. Cost $0. Limit: 500 emails a day on a personal Gmail account (Nylas Gmail SMTP guide, read Dec 25, 2026).
