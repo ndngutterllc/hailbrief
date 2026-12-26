@@ -75,16 +75,16 @@ async function geocode(q){
 }
 function draw(lat,lng,radius,rows){
   if(!window.L) return;
-  if(!MAP){ MAP=L.map('map'); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap'}).addTo(MAP); }
+  if(!MAP){ MAP=L.map('map').setView([lat,lng],11); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap'}).addTo(MAP); }
   if(LAYER) LAYER.remove();
   LAYER=L.layerGroup().addTo(MAP);
   L.marker([lat,lng]).addTo(LAYER);
-  const c=L.circle([lat,lng],{radius:radius*1609.34,color:'#14213d',weight:1,fillOpacity:.04}).addTo(LAYER);
+  L.circle([lat,lng],{radius:radius*1609.34,color:'#14213d',weight:1,fillOpacity:.04}).addTo(LAYER);
   const C={h:'#1f6feb',w:'#d97706',t:'#b91c1c'};
   rows.forEach(r=>{ const s=document.createElement('span');
     s.textContent=(r.k==="h"?r.m.toFixed(2)+'" hail':r.k==="t"?"Tornado":(r.m?r.m+" mph wind":"Wind damage"))+" near "+(r.p||"unnamed spot")+", "+fmtDate(r.d);
     L.circleMarker([r.lat,r.lng],{radius:6,color:C[r.k]||'#333'}).bindPopup(s).addTo(LAYER); });
-  MAP.fitBounds(c.getBounds(),{padding:[10,10]});
+  MAP.invalidateSize(); MAP.fitBounds(L.latLng(lat,lng).toBounds(radius*2*1609.34),{padding:[10,10]});
 }
 document.getElementById('f').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -115,7 +115,7 @@ document.getElementById('f').addEventListener('submit',async e=>{
       tr.appendChild(txt(document.createElement('td'),[w?w+" wind":"",t?t+" tornado":""].filter(Boolean).join(", ")||"none"));
       tb.appendChild(tr);
     });
-    out.hidden=false; draw(g.lat,g.lng,radius,rows);
+    out.hidden=false; try{ draw(g.lat,g.lng,radius,rows); }catch(e){ document.getElementById('map').style.display='none'; }
   }catch(err){
     out.hidden=true;
     msg.textContent = err.message==="not found" ? "Couldn't find that address. Try the street, town and state, or a ZIP." : "The lookup didn't load. Check your connection and try again.";
