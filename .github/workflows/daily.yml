@@ -5,7 +5,6 @@ on:
     # The second run is a backup: it skips sending if the first already sent.
     - cron: "23 11 * * *"   # 5:23 AM CST / 6:23 AM CDT
     - cron: "53 12 * * *"   # backup
-    - cron: "17 16 27 12 *" # one-time test that schedules fire (remove after)
   workflow_dispatch:
     inputs:
       dry_run:
