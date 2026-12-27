@@ -182,34 +182,6 @@
   "wfo": "PQR"
  },
  {
-  "kind": "wind",
-  "valid_utc": "2026-12-26T17:30:00Z",
-  "magnitude": 89.0,
-  "unit": "mph",
-  "city": "6 S Adams",
-  "county": "Umatilla",
-  "state": "OR",
-  "lat": 45.68,
-  "lon": -118.58,
-  "remark": "Observation Site ID: AS881 Data Provider: Synoptic (CWOP)",
-  "source": "Mesonet",
-  "wfo": "PDT"
- },
- {
-  "kind": "wind",
-  "valid_utc": "2026-12-26T17:57:00Z",
-  "magnitude": 71.0,
-  "unit": "mph",
-  "city": "7 S Joseph",
-  "county": "Wallowa",
-  "state": "OR",
-  "lat": 45.26,
-  "lon": -117.18,
-  "remark": "Observation Site ID: AT690 Data Provider: Synoptic (CWOP)",
-  "source": "Mesonet",
-  "wfo": "PDT"
- },
- {
   "kind": "hail",
   "valid_utc": "2026-12-27T00:15:00Z",
   "magnitude": 1.0,
@@ -264,19 +236,5 @@
   "remark": "Social media report of quarter size hail in the New Hope community, just south of Bloomburg, TX.",
   "source": "Public",
   "wfo": "SHV"
- },
- {
-  "kind": "wind",
-  "valid_utc": "2026-12-26T18:00:00Z",
-  "magnitude": 70.0,
-  "unit": "mph",
-  "city": "8 S Dodge",
-  "county": "Columbia",
-  "state": "WA",
-  "lat": 46.41,
-  "lon": -117.77,
-  "remark": "Observation Site ID: PC493 Data Provider: Synoptic (PACIFICORP)",
-  "source": "Mesonet",
-  "wfo": "PDT"
  }
 ]
