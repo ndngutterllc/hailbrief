@@ -22,6 +22,8 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # a late scheduled run would otherwise start from an old commit
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Fetch reports and email members
@@ -49,7 +51,10 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/ data/sent/ 2>/dev/null || git add data/
           git diff --cached --quiet || git commit -m "data: $(date -u +%F)"
-          git push
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && break
+            sleep 5
+          done
       - name: Build site
         env:
           CHECKOUT_URL: ${{ vars.CHECKOUT_URL }}
@@ -67,4 +72,4 @@ jobs:
         run: |
           python -m hailtally indexnow
           git add data/indexnow-full-sent.txt 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "indexnow: first full send" && git push)
+          git diff --cached --quiet || (git commit -m "indexnow: first full send" && git pull --rebase -X theirs origin main && git push)
